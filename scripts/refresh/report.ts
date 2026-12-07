@@ -1,6 +1,6 @@
 import type { Snapshot } from '@schema/snapshot'
 import { hasChanges, type ScoreRegressions, type SnapshotChanges } from './changes'
-import { CURSOR_FIRST_PARTY_PROVIDER } from './cursorTokenRate'
+import { isFirstPartyProvider } from './cursorTokenRate'
 import { SNAPSHOT_PATH } from './writeSnapshot'
 
 /** One line: the amount, who pays it, and why the rest do not. The exempt third-party models
@@ -10,9 +10,9 @@ function tokenRateLine(snapshot: Snapshot): string {
   const rate = snapshot.cursorTokenRate
   const eligible = snapshot.models.filter((row) => row.cursorTokenRateEligible).length
   const exempt = snapshot.models.filter((row) => !row.cursorTokenRateEligible)
-  const firstParty = exempt.filter((row) => row.provider === CURSOR_FIRST_PARTY_PROVIDER).length
+  const firstParty = exempt.filter((row) => isFirstPartyProvider(row.provider)).length
   const cheap = exempt
-    .filter((row) => row.provider !== CURSOR_FIRST_PARTY_PROVIDER)
+    .filter((row) => !isFirstPartyProvider(row.provider))
     .map((row) => row.cursorName)
   const names = cheap.length === 0 ? '' : `: ${cheap.join(', ')}`
   return `Token rate:       $${rate.usdPerMillionTokens} / 1M tokens · ${eligible} eligible · ${exempt.length} exempt (${firstParty} Cursor, ${cheap.length} cache read < $${rate.exemptCacheReadBelowUsdPerMillionTokens}${names})`

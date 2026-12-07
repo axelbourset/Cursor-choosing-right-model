@@ -1,13 +1,20 @@
 import type { CursorTokenRate, ModelRow } from '@schema/snapshot'
 import { CursorMarkdownError } from './parseCursorMarkdown'
 
-/** Cursor's own models never pay the rate ("Cursor models, including Grok and Composer").
- *  The catalogue lists all of them under this provider. */
-export const CURSOR_FIRST_PARTY_PROVIDER = 'Cursor'
+/** Cursor's own models never pay the rate ("included models, including Grok and Composer").
+ *  The catalogue listed all of them under `Cursor` until November 2026 and under `SpaceXSI`
+ *  since, when the docs were rebranded Grok Build. */
+const FIRST_PARTY_PROVIDERS: ReadonlySet<string> = new Set(['Cursor', 'SpaceXSI'])
 
-const SECTION_HEADING = '## Cursor Token Rate'
+export function isFirstPartyProvider(provider: string): boolean {
+  return FIRST_PARTY_PROVIDERS.has(provider)
+}
+
+// `## Cursor Token Rate` until November 2026, `## Grok Build token rate` since.
+const SECTION_HEADING = /^##\s+(?:Cursor|Grok\s+Build)\s+Token\s+Rate$/i
 // Whitespace-tolerant, so a paragraph re-wrapped across lines still matches.
-const RATE_PATTERN = /Cursor\s+Token\s+Rate\s+of\s+\$(\d+(?:\.\d+)?)\s+per\s+million\s+tokens/
+const RATE_PATTERN =
+  /(?:Cursor|Grok\s+Build)\s+Token\s+Rate\s+of\s+\$(\d+(?:\.\d+)?)\s+per\s+million\s+tokens/
 // "does not apply", "strictly below" and "per million tokens" are all required word for word:
 // a sentence that changes any of them would parse to the same number with another meaning, so
 // it must throw.
@@ -17,9 +24,11 @@ const EXEMPTION_PATTERN =
 /** The lines between the section heading and the next level-2 heading. */
 function readSection(markdown: string): readonly string[] {
   const lines = markdown.split(/\r?\n/)
-  const start = lines.findIndex((line) => line.trim() === SECTION_HEADING)
+  const start = lines.findIndex((line) => SECTION_HEADING.test(line.trim()))
   if (start === -1) {
-    throw new CursorMarkdownError(`"${SECTION_HEADING}" section not found`)
+    throw new CursorMarkdownError(
+      'Token Rate section not found — no "## Cursor Token Rate" or "## Grok Build token rate" heading',
+    )
   }
   const rest = lines.slice(start + 1)
   const end = rest.findIndex((line) => line.startsWith('## '))
@@ -64,7 +73,7 @@ export function isTokenRateEligible(
   model: Pick<ModelRow, 'provider' | 'priceCacheRead'>,
   rate: Pick<CursorTokenRate, 'exemptCacheReadBelowUsdPerMillionTokens'>,
 ): boolean {
-  if (model.provider === CURSOR_FIRST_PARTY_PROVIDER) {
+  if (isFirstPartyProvider(model.provider)) {
     return false
   }
   return (
@@ -79,6 +88,6 @@ export function thirdPartyWithoutCacheRead(
   models: readonly Pick<ModelRow, 'cursorName' | 'provider' | 'priceCacheRead'>[],
 ): readonly string[] {
   return models
-    .filter((row) => row.provider !== CURSOR_FIRST_PARTY_PROVIDER && row.priceCacheRead === null)
+    .filter((row) => !isFirstPartyProvider(row.provider) && row.priceCacheRead === null)
     .map((row) => row.cursorName)
 }

@@ -41,10 +41,19 @@ describe('parseCursorTokenRate', () => {
     })
   })
 
+  test('1b — the December 2026 page, rebranded Grok Build, yields the same rate and threshold', async () => {
+    const markdown = await loadFixture('cursor-models-list.fixture.md')
+
+    expect(parseCursorTokenRate(markdown)).toEqual({
+      usdPerMillionTokens: 0.25,
+      exemptCacheReadBelowUsdPerMillionTokens: 0.1,
+    })
+  })
+
   test('2 — a missing section throws', () => {
     expectCursorMarkdownError(
       () => parseCursorTokenRate('# Models\n\n## Auto modes\n'),
-      /Cursor Token Rate" section not found/,
+      /Token Rate section not found/,
     )
   })
 
@@ -147,6 +156,11 @@ describe('eligibility', () => {
     expect(isTokenRateEligible({ provider: 'Cursor', priceCacheRead: null }, rate)).toBe(false)
   })
 
+  test('12b — SpaceXSI, the provider Grok and Composer are listed under since December 2026, never pays it', () => {
+    expect(isTokenRateEligible({ provider: 'SpaceXSI', priceCacheRead: 1 }, rate)).toBe(false)
+    expect(isTokenRateEligible({ provider: 'SpaceXSI', priceCacheRead: null }, rate)).toBe(false)
+  })
+
   test('13 — a third-party model with no cache-read price pays it, the exemption is unproven', () => {
     expect(isTokenRateEligible({ provider: 'OpenAI', priceCacheRead: null }, rate)).toBe(true)
   })
@@ -157,6 +171,7 @@ describe('eligibility', () => {
         { cursorName: 'Odd Model', provider: 'OpenAI', priceCacheRead: null },
         { cursorName: 'Priced', provider: 'OpenAI', priceCacheRead: 0.3 },
         { cursorName: 'Grok 4.6', provider: 'Cursor', priceCacheRead: null },
+        { cursorName: 'Grok 4.7', provider: 'SpaceXSI', priceCacheRead: null },
       ]),
     ).toEqual(['Odd Model'])
   })

@@ -95,6 +95,41 @@ function parsePrice(cell: string): number | null {
   return Number.isFinite(value) ? value : null
 }
 
+/** One model as a list line, the format upstream switched to in December 2026:
+ *  `* Composer 2.5 (Fast) (SpaceXSI): input $3/M, cache write -, cache read $0.5/M, output $15/M`.
+ *  The provider is the LAST parenthesised group before the colon, because names carry their
+ *  own (`(Fast)`). All four price labels are required, in order, so a bullet that is not a
+ *  model price cannot match; anything after the output price is ignored. */
+const LIST_ROW_PATTERN =
+  /^[*-]\s+(.+?)\s+\(([^()]+)\):\s+input\s+([^\s,]+),\s+cache\s+write\s+([^\s,]+),\s+cache\s+read\s+([^\s,]+),\s+output\s+([^\s,;]+)/
+
+/** The list section that replaced the `Hidden by default` note: models that "no longer appear
+ *  in the model list" but some of which can still be picked. */
+const HIDDEN_LIST_HEADING = /^#{2,}\s+Older models\s*$/i
+
+/** `$0.5/M` -> 0.5; `-` and anything else unreadable -> null, as in a table cell. */
+function parseListPrice(cell: string): number | null {
+  return parsePrice(cell.endsWith('/M') ? cell.slice(0, -2) : cell)
+}
+
+function parseListRow(line: string, hidden: boolean): CursorCatalogueRow | null {
+  const match = LIST_ROW_PATTERN.exec(line.trim())
+  if (!match) {
+    return null
+  }
+
+  const [, model, provider, input, cacheWrite, cacheRead, output] = match
+  return {
+    name: stripModelLink(model ?? ''),
+    provider: provider ?? '',
+    hidden,
+    input: parseListPrice(input ?? ''),
+    cacheWrite: parseListPrice(cacheWrite ?? ''),
+    cacheRead: parseListPrice(cacheRead ?? ''),
+    output: parseListPrice(output ?? ''),
+  }
+}
+
 function parseDataRow(line: string, layout: ModelTableLayout): CursorCatalogueRow | null {
   const cells = splitCells(line)
   if (cells.length !== layout.width || isSeparatorRow(line)) {
@@ -121,8 +156,9 @@ function parseDataRow(line: string, layout: ModelTableLayout): CursorCatalogueRo
 
 /** PURE. No network, no fs.
  *
- *  Cursor publishes its catalogue across two tables (the "Cursor Models" pool and "Model
- *  pricing"); both are parsed and the union is deduplicated by name.
+ *  Cursor publishes its catalogue across several sections (the included models, "Model
+ *  pricing", "Older models"), as tables up to November 2026 and as list lines since; both
+ *  formats are parsed and the union is deduplicated by name.
  *
  *  There is deliberately NO expected-row-count check. Models appearing and disappearing is
  *  normal upstream behaviour, absorbed downstream by `resolve.ts`. `minRows` is a truncation
@@ -130,16 +166,29 @@ function parseDataRow(line: string, layout: ModelTableLayout): CursorCatalogueRo
 export function parseCursorMarkdown(markdown: string, minRows = 20): readonly CursorCatalogueRow[] {
   const lines = markdown.split(/\r?\n/)
   const rows: CursorCatalogueRow[] = []
-  let foundHeader = false
+  let foundCatalogue = false
+  let underHiddenHeading = false
 
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index]
+    if (line?.startsWith('#')) {
+      underHiddenHeading = HIDDEN_LIST_HEADING.test(line.trim())
+      continue
+    }
+
+    const listRow = line ? parseListRow(line, underHiddenHeading) : null
+    if (listRow) {
+      foundCatalogue = true
+      rows.push(listRow)
+      continue
+    }
+
     const layout = line ? readModelTableLayout(line) : null
     if (!layout) {
       continue
     }
 
-    foundHeader = true
+    foundCatalogue = true
     let rowIndex = index + 1
 
     if (rowIndex < lines.length) {
@@ -163,8 +212,10 @@ export function parseCursorMarkdown(markdown: string, minRows = 20): readonly Cu
     }
   }
 
-  if (!foundHeader) {
-    throw new CursorMarkdownError('models table header not found')
+  if (!foundCatalogue) {
+    throw new CursorMarkdownError(
+      'model catalogue not found — no models table header and no model price lines',
+    )
   }
 
   const seen = new Set<string>()

@@ -99,7 +99,7 @@ describe('parseCursorMarkdown', () => {
     expect(matches.length).toBe(1)
   })
 
-  test('9 — markdown with no models table throws matching /header not found/', () => {
+  test('9 — markdown with no models table throws matching /model catalogue not found/', () => {
     const markdown = `# Docs
 
 | Plan | Price | Usage |
@@ -107,7 +107,7 @@ describe('parseCursorMarkdown', () => {
 | Pro | $20/mo | $20 |
 `
 
-    expectCursorMarkdownError(() => parseCursorMarkdown(markdown), /header not found/)
+    expectCursorMarkdownError(() => parseCursorMarkdown(markdown), /model catalogue not found/)
   })
 
   test('10 — a row count below the truncation floor throws, naming the floor and the count', async () => {
@@ -131,7 +131,7 @@ describe('parseCursorMarkdown', () => {
       '| Anthropic | Claude Opus 5 | $5 | $6.25 | $0.5 | $25 | - |',
     ].join('\n')
 
-    expectCursorMarkdownError(() => parseCursorMarkdown(markdown, 1), /header not found/)
+    expectCursorMarkdownError(() => parseCursorMarkdown(markdown, 1), /model catalogue not found/)
   })
 
   test('10d — an extra column between the required ones is tolerated and the right cells are read', () => {
@@ -292,13 +292,98 @@ describe('parseCursorMarkdown', () => {
     expect(rows.every((row) => row.provider !== 'Price')).toBe(true)
   })
 
-  test('11 — empty string throws matching /header not found/', () => {
-    expectCursorMarkdownError(() => parseCursorMarkdown(''), /header not found/)
+  test('11 — empty string throws matching /model catalogue not found/', () => {
+    expectCursorMarkdownError(() => parseCursorMarkdown(''), /model catalogue not found/)
   })
 
   test('12 — a row with 4 cells instead of 7 is skipped without throwing', async () => {
     const markdown = await loadFixture('cursor-models-small.fixture.md')
 
     expect(() => parseCursorMarkdown(markdown, 5)).not.toThrow()
+  })
+})
+
+// Upstream replaced the tables with one list line per model in December 2026.
+describe('parseCursorMarkdown, list format', () => {
+  const listPage = (older: string) =>
+    [
+      '## Plans',
+      '',
+      '* **Plus** (Base): not a price line',
+      '',
+      '### Included models',
+      '',
+      '* Composer 2.5 (Fast) (SpaceXSI): input $3/M, cache write -, cache read $0.5/M, output $15/M',
+      '',
+      '### Model pricing',
+      '',
+      '* [Claude Opus 5.5](https://example.com) (Anthropic): input $4/M, cache write $5/M, cache read $0.2/M, output $20/M',
+      '',
+      '### Older models',
+      '',
+      older,
+      '',
+      '## Top-ups',
+      '',
+      '* Gemini 3.8 Flash (Google): input $0.75/M, cache write -, cache read $0.075/M, output $3.75/M',
+    ].join('\n')
+  const OLDER =
+    '* Claude 4.5 Opus (Anthropic): input $5/M, cache write $6.25/M, cache read $0.5/M, output $25/M'
+
+  test('15 — the December 2026 page yields every model price line, prices readable', async () => {
+    const markdown = await loadFixture('cursor-models-list.fixture.md')
+
+    const rows = parseCursorMarkdown(markdown)
+
+    expect(rows.length).toBe(57)
+    expect(rows.filter((row) => row.hidden).length).toBe(29)
+    expect(
+      rows.every((row) => row.input !== null && row.output !== null && row.cacheRead !== null),
+    ).toBe(true)
+  })
+
+  test('15b — the provider is the last parenthesised group, so a (Fast) name survives', () => {
+    const row = findByName(parseCursorMarkdown(listPage(OLDER), 1), 'Composer 2.5 (Fast)')
+
+    expect(row).toEqual({
+      name: 'Composer 2.5 (Fast)',
+      provider: 'SpaceXSI',
+      hidden: false,
+      input: 3,
+      cacheWrite: null,
+      cacheRead: 0.5,
+      output: 15,
+    })
+  })
+
+  test('15c — a linked name is stripped of its link', () => {
+    const row = findByName(parseCursorMarkdown(listPage(OLDER), 1), 'Claude Opus 5.5')
+
+    expect(row.provider).toBe('Anthropic')
+    expect(row.cacheWrite).toBe(5)
+  })
+
+  test('15d — only lines under "Older models" are hidden, and the next heading ends it', () => {
+    const rows = parseCursorMarkdown(listPage(OLDER), 1)
+
+    expect(findByName(rows, 'Claude 4.5 Opus').hidden).toBe(true)
+    expect(findByName(rows, 'Claude Opus 5.5').hidden).toBe(false)
+    expect(findByName(rows, 'Gemini 3.8 Flash').hidden).toBe(false)
+  })
+
+  test('15e — a bullet that is not a model price contributes no row', () => {
+    const rows = parseCursorMarkdown(listPage(OLDER), 1)
+
+    expect(rows.map((row) => row.name)).not.toContain('**Plus**')
+    expect(rows.length).toBe(4)
+  })
+
+  test('15f — a price that is not $N/M becomes null, never a number', () => {
+    const odd = '* Odd (OpenAI): input $5/1M, cache write -, cache read 0x10, output $25/M'
+    const row = findByName(parseCursorMarkdown(listPage(odd), 1), 'Odd')
+
+    expect(row.input).toBeNull()
+    expect(row.cacheRead).toBeNull()
+    expect(row.output).toBe(25)
   })
 })
