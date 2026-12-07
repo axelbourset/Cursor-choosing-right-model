@@ -6,8 +6,6 @@ function aa(overrides: Partial<AaModel> & Pick<AaModel, 'slug'>): AaModel {
   return {
     name: overrides.slug,
     intelligence: 50,
-    coding: 40,
-    agentic: 30,
     costPerTask: 1,
     ...overrides,
   }

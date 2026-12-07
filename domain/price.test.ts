@@ -12,8 +12,6 @@ function makeRow(overrides: Partial<ModelRow> = {}): ModelRow {
     aaName: 'Test Model',
     aaVariantNote: null,
     intelligence: 50,
-    coding: 40,
-    agentic: 30,
     aaCostPerTask: 0.01,
     priceInput: 2,
     priceOutput: 10,

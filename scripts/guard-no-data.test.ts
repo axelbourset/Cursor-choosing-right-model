@@ -4,7 +4,7 @@ import { findViolations } from './guard-no-data'
 
 function validSnapshot(): Snapshot {
   return {
-    schemaVersion: 3,
+    schemaVersion: 4,
     generatedAt: '2026-08-21T12:00:00.000Z',
     source: {
       aaIndexVersion: 1,
@@ -16,8 +16,6 @@ function validSnapshot(): Snapshot {
       totalRows: 1,
       resolved: 1,
       intelligence: 1,
-      coding: 1,
-      agentic: 1,
       aaCostPerTask: 1,
     },
     unmatched: [{ cursorName: 'Fixture Unmatched', reason: 'no AA record' }],
@@ -32,8 +30,6 @@ function validSnapshot(): Snapshot {
         aaName: 'Fixture AA Name',
         aaVariantNote: 'explicit variant',
         intelligence: 42.1,
-        coding: 38.5,
-        agentic: 35.2,
         aaCostPerTask: 1.234,
         priceInput: 0.01,
         priceOutput: 0.02,
@@ -82,7 +78,7 @@ describe('findViolations', () => {
   test('3 — fetchArtificialAnalysis.ts may name AA API keys', () => {
     const violations = findViolations(
       { tracked: ['scripts/refresh/fetchArtificialAnalysis.ts'], built: [] },
-      () => 'const key = "artificial_analysis_coding_index"',
+      () => 'const key = "artificial_analysis_intelligence_index"',
     )
     expect(violations).toHaveLength(0)
   })
@@ -90,7 +86,7 @@ describe('findViolations', () => {
   test('4 — src file must not contain AA API key names', () => {
     const violations = findViolations(
       { tracked: ['src/charts/x.ts'], built: [] },
-      () => 'const key = "artificial_analysis_coding_index"',
+      () => 'const key = "artificial_analysis_intelligence_index"',
     )
     expect(violations).toHaveLength(1)
   })
@@ -98,7 +94,7 @@ describe('findViolations', () => {
   test('5 — fixtures may contain AA API key names', () => {
     const violations = findViolations(
       { tracked: ['fixtures/aa-free-page.synthetic.json'], built: [] },
-      () => '"artificial_analysis_coding_index": 42',
+      () => '"artificial_analysis_intelligence_index": 42',
     )
     expect(violations).toHaveLength(0)
   })
@@ -155,7 +151,7 @@ describe('findViolations', () => {
       },
       (path) => {
         if (path === 'dist/assets/app.js') return '{"cursorSlug":"x","aaVariantNote":"y"}'
-        if (path === 'src/charts/x.ts') return 'artificial_analysis_coding_index'
+        if (path === 'src/charts/x.ts') return 'artificial_analysis_intelligence_index'
         if (path === 'notes.txt') return 'AA_API_KEY=sk-abcdefghijklmnopqrstuvwxyz'
         if (path === 'src/App.tsx') return "import x from '../data/models.json'"
         return ''

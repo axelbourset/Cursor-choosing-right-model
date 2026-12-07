@@ -36,7 +36,7 @@ export function buildReport(
     `Rows:             ${coverage.totalRows} total · ${coverage.resolved} resolved · ${unmatchedCount} unmatched`,
   )
   lines.push(
-    `Coverage:         intelligence ${coverage.intelligence}/${coverage.totalRows} · coding ${coverage.coding}/${coverage.totalRows} · agentic ${coverage.agentic}/${coverage.totalRows} · cost ${coverage.aaCostPerTask}/${coverage.totalRows}`,
+    `Coverage:         intelligence ${coverage.intelligence}/${coverage.totalRows} · cost ${coverage.aaCostPerTask}/${coverage.totalRows}`,
   )
 
   if (unmatchedCount === 0) {

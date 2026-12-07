@@ -18,9 +18,7 @@
         "name": "Fixture Labs"
       },
       "evaluations": {
-        "artificial_analysis_intelligence_index": 31,
-        "artificial_analysis_coding_index": 41,
-        "artificial_analysis_agentic_index": 26
+        "artificial_analysis_intelligence_index": 31
       },
       "artificial_analysis_intelligence_index_cost": {
         "total_cost": 3.1,
@@ -51,9 +49,7 @@
         "name": "Fixture Labs"
       },
       "evaluations": {
-        "artificial_analysis_intelligence_index": 28,
-        "artificial_analysis_coding_index": null,
-        "artificial_analysis_agentic_index": null
+        "artificial_analysis_intelligence_index": 28
       },
       "artificial_analysis_intelligence_index_cost": null,
       "pricing": {
@@ -79,9 +75,7 @@
         "name": "Fixture Labs"
       },
       "evaluations": {
-        "artificial_analysis_intelligence_index": 25,
-        "artificial_analysis_coding_index": 35,
-        "artificial_analysis_agentic_index": 20
+        "artificial_analysis_intelligence_index": 25
       },
       "artificial_analysis_intelligence_index_cost": {
         "total_cost": 2.5,
@@ -112,9 +106,7 @@
         "name": "Fixture Labs"
       },
       "evaluations": {
-        "artificial_analysis_intelligence_index": 59,
-        "artificial_analysis_coding_index": null,
-        "artificial_analysis_agentic_index": null
+        "artificial_analysis_intelligence_index": 59
       },
       "artificial_analysis_intelligence_index_cost": {
         "total_cost": 5.9,
@@ -145,9 +137,7 @@
         "name": "Fixture Labs"
       },
       "evaluations": {
-        "artificial_analysis_intelligence_index": 56,
-        "artificial_analysis_coding_index": 66,
-        "artificial_analysis_agentic_index": 51
+        "artificial_analysis_intelligence_index": 56
       },
       "artificial_analysis_intelligence_index_cost": null,
       "pricing": {
@@ -173,9 +163,7 @@
         "name": "Fixture Labs"
       },
       "evaluations": {
-        "artificial_analysis_intelligence_index": 53,
-        "artificial_analysis_coding_index": 63,
-        "artificial_analysis_agentic_index": 48
+        "artificial_analysis_intelligence_index": 53
       },
       "artificial_analysis_intelligence_index_cost": {
         "total_cost": 5.3,
@@ -206,9 +194,7 @@
         "name": "Fixture Labs"
       },
       "evaluations": {
-        "artificial_analysis_intelligence_index": 50,
-        "artificial_analysis_coding_index": null,
-        "artificial_analysis_agentic_index": null
+        "artificial_analysis_intelligence_index": 50
       },
       "artificial_analysis_intelligence_index_cost": {
         "total_cost": 5.0,
@@ -239,9 +225,7 @@
         "name": "Fixture Labs"
       },
       "evaluations": {
-        "artificial_analysis_intelligence_index": 47,
-        "artificial_analysis_coding_index": 57,
-        "artificial_analysis_agentic_index": 42
+        "artificial_analysis_intelligence_index": 47
       },
       "artificial_analysis_intelligence_index_cost": {
         "total_cost": 4.7,
@@ -272,9 +256,7 @@
         "name": "Fixture Labs"
       },
       "evaluations": {
-        "artificial_analysis_intelligence_index": 44,
-        "artificial_analysis_coding_index": 54,
-        "artificial_analysis_agentic_index": 39
+        "artificial_analysis_intelligence_index": 44
       },
       "artificial_analysis_intelligence_index_cost": null,
       "pricing": {
@@ -300,9 +282,7 @@
         "name": "Fixture Labs"
       },
       "evaluations": {
-        "artificial_analysis_intelligence_index": 41,
-        "artificial_analysis_coding_index": null,
-        "artificial_analysis_agentic_index": null
+        "artificial_analysis_intelligence_index": 41
       },
       "artificial_analysis_intelligence_index_cost": {
         "total_cost": 4.1,
@@ -333,9 +313,7 @@
         "name": "Fixture Labs"
       },
       "evaluations": {
-        "artificial_analysis_intelligence_index": 38,
-        "artificial_analysis_coding_index": 48,
-        "artificial_analysis_agentic_index": 33
+        "artificial_analysis_intelligence_index": 38
       },
       "artificial_analysis_intelligence_index_cost": {
         "total_cost": 3.8,
@@ -366,9 +344,7 @@
         "name": "Fixture Labs"
       },
       "evaluations": {
-        "artificial_analysis_intelligence_index": 35,
-        "artificial_analysis_coding_index": 45,
-        "artificial_analysis_agentic_index": 30
+        "artificial_analysis_intelligence_index": 35
       },
       "artificial_analysis_intelligence_index_cost": {
         "total_cost": 3.5,
@@ -399,9 +375,7 @@
         "name": "Fixture Labs"
       },
       "evaluations": {
-        "artificial_analysis_intelligence_index": 32,
-        "artificial_analysis_coding_index": null,
-        "artificial_analysis_agentic_index": null
+        "artificial_analysis_intelligence_index": 32
       },
       "artificial_analysis_intelligence_index_cost": null,
       "pricing": {
@@ -427,9 +401,7 @@
         "name": "Fixture Labs"
       },
       "evaluations": {
-        "artificial_analysis_intelligence_index": 29,
-        "artificial_analysis_coding_index": 39,
-        "artificial_analysis_agentic_index": 24
+        "artificial_analysis_intelligence_index": 29
       },
       "artificial_analysis_intelligence_index_cost": {
         "total_cost": 2.9,
@@ -460,9 +432,7 @@
         "name": "Fixture Labs"
       },
       "evaluations": {
-        "artificial_analysis_intelligence_index": 26,
-        "artificial_analysis_coding_index": 36,
-        "artificial_analysis_agentic_index": 21
+        "artificial_analysis_intelligence_index": 26
       },
       "artificial_analysis_intelligence_index_cost": {
         "total_cost": 2.6,
@@ -493,9 +463,7 @@
         "name": "Fixture Labs"
       },
       "evaluations": {
-        "artificial_analysis_intelligence_index": 23,
-        "artificial_analysis_coding_index": null,
-        "artificial_analysis_agentic_index": null
+        "artificial_analysis_intelligence_index": 23
       },
       "artificial_analysis_intelligence_index_cost": {
         "total_cost": 2.3,
@@ -526,9 +494,7 @@
         "name": "Fixture Labs"
       },
       "evaluations": {
-        "artificial_analysis_intelligence_index": 20,
-        "artificial_analysis_coding_index": 30,
-        "artificial_analysis_agentic_index": 15
+        "artificial_analysis_intelligence_index": 20
       },
       "artificial_analysis_intelligence_index_cost": null,
       "pricing": {
@@ -554,9 +520,7 @@
         "name": "Fixture Labs"
       },
       "evaluations": {
-        "artificial_analysis_intelligence_index": 57,
-        "artificial_analysis_coding_index": 67,
-        "artificial_analysis_agentic_index": 52
+        "artificial_analysis_intelligence_index": 57
       },
       "artificial_analysis_intelligence_index_cost": {
         "total_cost": 5.7,
@@ -587,9 +551,7 @@
         "name": "Fixture Labs"
       },
       "evaluations": {
-        "artificial_analysis_intelligence_index": 54,
-        "artificial_analysis_coding_index": null,
-        "artificial_analysis_agentic_index": null
+        "artificial_analysis_intelligence_index": 54
       },
       "artificial_analysis_intelligence_index_cost": {
         "total_cost": 5.4,
@@ -620,9 +582,7 @@
         "name": "Fixture Labs"
       },
       "evaluations": {
-        "artificial_analysis_intelligence_index": 51,
-        "artificial_analysis_coding_index": 61,
-        "artificial_analysis_agentic_index": 46
+        "artificial_analysis_intelligence_index": 51
       },
       "artificial_analysis_intelligence_index_cost": {
         "total_cost": 5.1,
@@ -653,9 +613,7 @@
         "name": "Fixture Labs"
       },
       "evaluations": {
-        "artificial_analysis_intelligence_index": 43,
-        "artificial_analysis_coding_index": null,
-        "artificial_analysis_agentic_index": null
+        "artificial_analysis_intelligence_index": 43
       },
       "artificial_analysis_intelligence_index_cost": {
         "total_cost": 4.3,
@@ -686,9 +644,7 @@
         "name": "Fixture Labs"
       },
       "evaluations": {
-        "artificial_analysis_intelligence_index": 31,
-        "artificial_analysis_coding_index": 22,
-        "artificial_analysis_agentic_index": 19
+        "artificial_analysis_intelligence_index": 31
       },
       "artificial_analysis_intelligence_index_cost": null,
       "pricing": {
@@ -714,9 +670,7 @@
         "name": "Fixture Labs"
       },
       "evaluations": {
-        "artificial_analysis_intelligence_index": 29,
-        "artificial_analysis_coding_index": null,
-        "artificial_analysis_agentic_index": null
+        "artificial_analysis_intelligence_index": 29
       },
       "artificial_analysis_intelligence_index_cost": null,
       "pricing": {

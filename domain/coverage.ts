@@ -1,10 +1,10 @@
-import type { ModelRow, MetricKey, Coverage } from '@schema/snapshot'
+import type { ModelRow, Coverage } from '@schema/snapshot'
 
-/** How many of `rows` have a non-null value for `metric`. */
-export function countWithMetric(rows: readonly ModelRow[], metric: MetricKey): number {
+/** How many of `rows` have an Intelligence score. */
+export function countWithIntelligence(rows: readonly ModelRow[]): number {
   let count = 0
   for (const row of rows) {
-    if (row[metric] !== null) {
+    if (row.intelligence !== null) {
       count++
     }
   }
@@ -34,9 +34,7 @@ export function computeCoverage(rows: readonly ModelRow[]): Coverage {
   return {
     totalRows: rows.length,
     resolved,
-    intelligence: countWithMetric(rows, 'intelligence'),
-    coding: countWithMetric(rows, 'coding'),
-    agentic: countWithMetric(rows, 'agentic'),
+    intelligence: countWithIntelligence(rows),
     aaCostPerTask: countWithCost(rows),
   }
 }

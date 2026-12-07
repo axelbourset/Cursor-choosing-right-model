@@ -14,8 +14,6 @@ function makeRow(overrides: Partial<ModelRow> = {}): ModelRow {
     aaName: 'Test AA Name',
     aaVariantNote: 'explicit variant',
     intelligence: 50,
-    coding: 40,
-    agentic: 30,
     aaCostPerTask: 1.0,
     priceInput: 1.0,
     priceOutput: 0.02,
@@ -38,7 +36,7 @@ describe('computePareto', () => {
   test('1 — A(60, 1.0), B(50, 2.0): B worse on both', () => {
     const a = makeRow({ cursorName: 'A', intelligence: 60, priceInput: 1.0 })
     const b = makeRow({ cursorName: 'B', intelligence: 50, priceInput: 2.0 })
-    const result = computePareto([a, b], 'intelligence')
+    const result = computePareto([a, b])
     expect(rowNames(result.frontier)).toEqual(['A'])
     expect(rowNames(result.dominated)).toEqual(['B'])
     expect(rowNames(result.excluded)).toEqual([])
@@ -48,7 +46,7 @@ describe('computePareto', () => {
   test('2 — A(60, 2.0), B(50, 1.0): neither dominates', () => {
     const a = makeRow({ cursorName: 'A', intelligence: 60, priceInput: 2.0 })
     const b = makeRow({ cursorName: 'B', intelligence: 50, priceInput: 1.0 })
-    const result = computePareto([a, b], 'intelligence')
+    const result = computePareto([a, b])
     expect(rowNames(result.frontier)).toEqual(['B', 'A'])
     expect(rowNames(result.dominated)).toEqual([])
     expect(rowNames(result.excluded)).toEqual([])
@@ -58,7 +56,7 @@ describe('computePareto', () => {
   test('3 — A(60, 1.0), B(60, 2.0): equal score, higher cost dominated', () => {
     const a = makeRow({ cursorName: 'A', intelligence: 60, priceInput: 1.0 })
     const b = makeRow({ cursorName: 'B', intelligence: 60, priceInput: 2.0 })
-    const result = computePareto([a, b], 'intelligence')
+    const result = computePareto([a, b])
     expect(rowNames(result.frontier)).toEqual(['A'])
     expect(rowNames(result.dominated)).toEqual(['B'])
     expect(rowNames(result.excluded)).toEqual([])
@@ -68,7 +66,7 @@ describe('computePareto', () => {
   test('4 — A(60, 1.0), B(50, 1.0): equal cost, lower score dominated', () => {
     const a = makeRow({ cursorName: 'A', intelligence: 60, priceInput: 1.0 })
     const b = makeRow({ cursorName: 'B', intelligence: 50, priceInput: 1.0 })
-    const result = computePareto([a, b], 'intelligence')
+    const result = computePareto([a, b])
     expect(rowNames(result.frontier)).toEqual(['A'])
     expect(rowNames(result.dominated)).toEqual(['B'])
     expect(rowNames(result.excluded)).toEqual([])
@@ -78,7 +76,7 @@ describe('computePareto', () => {
   test('5 — A(60, 1.0), B(60, 1.0): identical points, both on frontier', () => {
     const a = makeRow({ cursorName: 'A', intelligence: 60, priceInput: 1.0 })
     const b = makeRow({ cursorName: 'B', intelligence: 60, priceInput: 1.0 })
-    const result = computePareto([a, b], 'intelligence')
+    const result = computePareto([a, b])
     expect(rowNames(result.frontier).sort()).toEqual(['A', 'B'])
     expect(rowNames(result.dominated)).toEqual([])
     expect(rowNames(result.excluded)).toEqual([])
@@ -88,7 +86,7 @@ describe('computePareto', () => {
   test('6 — A(null, 1.0), B(50, 2.0): null score excluded, not treated as 0', () => {
     const a = makeRow({ cursorName: 'A', intelligence: null, priceInput: 1.0 })
     const b = makeRow({ cursorName: 'B', intelligence: 50, priceInput: 2.0 })
-    const result = computePareto([a, b], 'intelligence')
+    const result = computePareto([a, b])
     expect(rowNames(result.frontier)).toEqual(['B'])
     expect(rowNames(result.dominated)).toEqual([])
     expect(rowNames(result.excluded)).toEqual(['A'])
@@ -98,7 +96,7 @@ describe('computePareto', () => {
   test('7 — A(60, null), B(50, 2.0): null cost excluded', () => {
     const a = makeRow({ cursorName: 'A', intelligence: 60, priceInput: null })
     const b = makeRow({ cursorName: 'B', intelligence: 50, priceInput: 2.0 })
-    const result = computePareto([a, b], 'intelligence')
+    const result = computePareto([a, b])
     expect(rowNames(result.frontier)).toEqual(['B'])
     expect(rowNames(result.dominated)).toEqual([])
     expect(rowNames(result.excluded)).toEqual(['A'])
@@ -108,7 +106,7 @@ describe('computePareto', () => {
   test('8 — all rows have null cost: frontier empty, all excluded', () => {
     const a = makeRow({ cursorName: 'A', intelligence: 60, priceInput: null })
     const b = makeRow({ cursorName: 'B', intelligence: 50, priceInput: null })
-    const result = computePareto([a, b], 'intelligence')
+    const result = computePareto([a, b])
     expect(rowNames(result.frontier)).toEqual([])
     expect(rowNames(result.dominated)).toEqual([])
     expect(rowNames(result.excluded).sort()).toEqual(['A', 'B'])
@@ -116,7 +114,7 @@ describe('computePareto', () => {
   })
 
   test('9 — empty input', () => {
-    const result = computePareto([], 'intelligence')
+    const result = computePareto([])
     expect(rowNames(result.frontier)).toEqual([])
     expect(rowNames(result.dominated)).toEqual([])
     expect(rowNames(result.excluded)).toEqual([])
@@ -125,7 +123,7 @@ describe('computePareto', () => {
 
   test('10 — single row A(60, 1.0)', () => {
     const a = makeRow({ cursorName: 'A', intelligence: 60, priceInput: 1.0 })
-    const result = computePareto([a], 'intelligence')
+    const result = computePareto([a])
     expect(rowNames(result.frontier)).toEqual(['A'])
     expect(rowNames(result.dominated)).toEqual([])
     expect(rowNames(result.excluded)).toEqual([])
@@ -137,7 +135,7 @@ describe('computePareto', () => {
     const b = makeRow({ cursorName: 'B', intelligence: 60, priceInput: 2 })
     const c = makeRow({ cursorName: 'C', intelligence: 50, priceInput: 1 })
     const d = makeRow({ cursorName: 'D', intelligence: 55, priceInput: 4 })
-    const result = computePareto([a, b, c, d], 'intelligence')
+    const result = computePareto([a, b, c, d])
     expect(rowNames(result.frontier)).toEqual(['C', 'B', 'A'])
     expect(rowNames(result.dominated)).toEqual(['D'])
     expect(rowNames(result.excluded)).toEqual([])
@@ -148,7 +146,7 @@ describe('computePareto', () => {
     const a = makeRow({ cursorName: 'A', intelligence: 70, priceInput: 3 })
     const b = makeRow({ cursorName: 'B', intelligence: 60, priceInput: 2 })
     const c = makeRow({ cursorName: 'C', intelligence: 50, priceInput: 1 })
-    const result = computePareto([a, b, c], 'intelligence')
+    const result = computePareto([a, b, c])
     const costs = result.frontier.map((r) => r.priceInput)
     expect(costs).toEqual([1, 2, 3])
     assertPartition(result, 3)
@@ -167,7 +165,7 @@ describe('computePareto properties', () => {
         }),
       )
     }
-    const result = computePareto(rows, 'intelligence')
+    const result = computePareto(rows)
     const eligible = rows.filter((r) => r.intelligence !== null && r.priceInput !== null)
     const maxScore = Math.max(...eligible.map((r) => r.intelligence!))
     const maxRow = eligible.find((r) => r.intelligence === maxScore)!
@@ -182,7 +180,7 @@ describe('computePareto properties', () => {
       makeRow({ cursorName: 'C', intelligence: 50, priceInput: 1 }),
       makeRow({ cursorName: 'D', intelligence: 55, priceInput: 4 }),
     ]
-    const result = computePareto(rows, 'intelligence')
+    const result = computePareto(rows)
     for (let i = 1; i < result.frontier.length; i++) {
       const prev = result.frontier[i - 1]!
       const curr = result.frontier[i]!
@@ -236,7 +234,7 @@ describe('computePareto properties', () => {
       ],
     ]
     for (const rows of cases) {
-      const result = computePareto(rows, 'intelligence')
+      const result = computePareto(rows)
       assertPartition(result, rows.length)
     }
   })
@@ -246,7 +244,7 @@ describe('isOnFrontier', () => {
   test('returns true for frontier member', () => {
     const a = makeRow({ cursorName: 'A', intelligence: 60, priceInput: 1.0 })
     const b = makeRow({ cursorName: 'B', intelligence: 50, priceInput: 2.0 })
-    const result = computePareto([a, b], 'intelligence')
+    const result = computePareto([a, b])
     expect(isOnFrontier(a, result)).toBe(true)
     expect(isOnFrontier(b, result)).toBe(false)
   })
@@ -266,7 +264,7 @@ describe('computePareto output cost axis', () => {
       priceInput: 1.0,
       priceOutput: 2.0,
     })
-    const result = computePareto([a, b], 'intelligence', 'output')
+    const result = computePareto([a, b], 'output')
     expect(rowNames(result.frontier)).toEqual(['A'])
     expect(rowNames(result.dominated)).toEqual(['B'])
   })
@@ -290,7 +288,7 @@ describe('computePareto output cost axis', () => {
       priceInput: 1,
       priceOutput: 10,
     })
-    const result = computePareto([a, b, c], 'intelligence', 'output')
+    const result = computePareto([a, b, c], 'output')
     const costs = result.frontier.map((r) => r.priceOutput)
     expect(costs).toEqual([10, 20, 30])
   })
@@ -306,7 +304,7 @@ describe('computePareto output cost axis', () => {
       intelligence: 50,
       priceCacheRead: null,
     })
-    const result = computePareto([a, b], 'intelligence', 'cacheRead')
+    const result = computePareto([a, b], 'cacheRead')
     expect(rowNames(result.frontier)).toEqual(['A'])
     expect(rowNames(result.excluded)).toEqual(['B'])
   })

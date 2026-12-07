@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import type { ModelRow } from '@schema/snapshot'
-import { computeCoverage, countWithCost, countWithMetric } from './coverage'
+import { computeCoverage, countWithCost, countWithIntelligence } from './coverage'
 
 function makeRow(overrides: Partial<ModelRow> = {}): ModelRow {
   return {
@@ -12,8 +12,6 @@ function makeRow(overrides: Partial<ModelRow> = {}): ModelRow {
     aaName: 'Test AA Name',
     aaVariantNote: 'explicit variant',
     intelligence: 50,
-    coding: 40,
-    agentic: 30,
     aaCostPerTask: 1.0,
     priceInput: 0.01,
     priceOutput: 0.02,
@@ -29,21 +27,17 @@ describe('computeCoverage', () => {
     const rows = [makeRow(), makeRow({ cursorSlug: 'b' }), makeRow({ cursorSlug: 'c' })]
     const coverage = computeCoverage(rows)
     expect(coverage.intelligence).toBe(3)
-    expect(coverage.coding).toBe(3)
-    expect(coverage.agentic).toBe(3)
     expect(coverage.totalRows).toBe(rows.length)
   })
 
-  test('2 — 3 rows: 1 with coding: null', () => {
+  test('2 — 3 rows: 1 with intelligence: null', () => {
     const rows = [
       makeRow(),
-      makeRow({ cursorSlug: 'b', coding: null }),
+      makeRow({ cursorSlug: 'b', intelligence: null }),
       makeRow({ cursorSlug: 'c' }),
     ]
     const coverage = computeCoverage(rows)
-    expect(coverage.intelligence).toBe(3)
-    expect(coverage.coding).toBe(2)
-    expect(coverage.agentic).toBe(3)
+    expect(coverage.intelligence).toBe(2)
     expect(coverage.totalRows).toBe(rows.length)
   })
 
@@ -57,8 +51,6 @@ describe('computeCoverage', () => {
         aaName: null,
         aaVariantNote: null,
         intelligence: null,
-        coding: null,
-        agentic: null,
         aaCostPerTask: null,
       }),
     ]
@@ -84,22 +76,20 @@ describe('computeCoverage', () => {
     expect(coverage.totalRows).toBe(0)
     expect(coverage.resolved).toBe(0)
     expect(coverage.intelligence).toBe(0)
-    expect(coverage.coding).toBe(0)
-    expect(coverage.agentic).toBe(0)
     expect(coverage.aaCostPerTask).toBe(0)
   })
 
-  test('6 — row with coding: 0 (real zero score)', () => {
-    const rows = [makeRow({ coding: 0 })]
-    expect(countWithMetric(rows, 'coding')).toBe(1)
-    expect(computeCoverage(rows).coding).toBe(1)
+  test('6 — row with intelligence: 0 (real zero score)', () => {
+    const rows = [makeRow({ intelligence: 0 })]
+    expect(countWithIntelligence(rows)).toBe(1)
+    expect(computeCoverage(rows).intelligence).toBe(1)
     expect(computeCoverage(rows).totalRows).toBe(rows.length)
   })
 
   test('7 — totalRows always equals rows.length', () => {
     const cases: readonly (readonly ModelRow[])[] = [
       [makeRow(), makeRow({ cursorSlug: 'b' }), makeRow({ cursorSlug: 'c' })],
-      [makeRow(), makeRow({ cursorSlug: 'b', coding: null }), makeRow({ cursorSlug: 'c' })],
+      [makeRow(), makeRow({ cursorSlug: 'b' }), makeRow({ cursorSlug: 'c' })],
       [
         makeRow(),
         makeRow({ cursorSlug: 'b' }),
@@ -107,12 +97,10 @@ describe('computeCoverage', () => {
           cursorSlug: 'c',
           aaSlug: null,
           intelligence: null,
-          coding: null,
-          agentic: null,
         }),
       ],
       [],
-      [makeRow({ coding: 0 })],
+      [makeRow({ intelligence: 0 })],
     ]
     for (const rows of cases) {
       expect(computeCoverage(rows).totalRows).toBe(rows.length)
@@ -120,10 +108,10 @@ describe('computeCoverage', () => {
   })
 })
 
-describe('countWithMetric', () => {
+describe('countWithIntelligence', () => {
   test('uses !== null, not truthiness', () => {
-    const rows = [makeRow({ coding: 0 })]
-    expect(countWithMetric(rows, 'coding')).toBe(1)
+    const rows = [makeRow({ intelligence: 0 })]
+    expect(countWithIntelligence(rows)).toBe(1)
   })
 })
 

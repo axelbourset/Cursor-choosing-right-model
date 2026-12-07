@@ -1,11 +1,10 @@
 import { useCallback, useState } from 'react'
-import type { CostAxisKey, MetricKey } from '@schema/snapshot'
+import type { CostAxisKey } from '@schema/snapshot'
 import { DEFAULT_FILTERS, type Filters } from '@domain/selection'
 
-/** The user's current view: which metric, cost axis, filters and toggles. */
+/** The user's current view: which cost axis, filters and toggles. */
 export type ViewState = {
   readonly filters: Filters
-  readonly metric: MetricKey
   readonly costAxis: CostAxisKey
   readonly showFrontier: boolean
   /** Price models as Teams and Enterprise plans pay, with Cursor's Token Rate added. */
@@ -14,7 +13,6 @@ export type ViewState = {
 
 const INITIAL_STATE: ViewState = {
   filters: DEFAULT_FILTERS,
-  metric: 'intelligence',
   costAxis: 'input',
   showFrontier: true,
   includeCursorTokenRate: true,

@@ -46,8 +46,6 @@ function aaModel(overrides: Partial<AaModel> & Pick<AaModel, 'slug'>): AaModel {
   return {
     name: 'Fixture Model',
     intelligence: 50,
-    coding: 60,
-    agentic: 40,
     costPerTask: 0.5,
     ...overrides,
   }
@@ -97,8 +95,6 @@ describe('joinModels', () => {
     expect(row.aaSlug).toBe('aa-a')
     expect(row.aaName).toBe('AA Model A')
     expect(row.intelligence).toBe(50)
-    expect(row.coding).toBe(60)
-    expect(row.agentic).toBe(40)
     expect(row.aaCostPerTask).toBe(0.5)
     expect(row.priceInput).toBe(10)
     expect(row.priceOutput).toBe(20)
@@ -133,8 +129,6 @@ describe('joinModels', () => {
     expect(row.aaSlug).toBeNull()
     expect(row.aaName).toBeNull()
     expect(row.intelligence).toBeNull()
-    expect(row.coding).toBeNull()
-    expect(row.agentic).toBeNull()
     expect(row.aaCostPerTask).toBeNull()
     expect(row.priceInput).toBe(10)
     expect(result.unresolved).toHaveLength(1)
@@ -286,19 +280,19 @@ describe('joinModels', () => {
     expect(row.priceCacheWrite).toBe(3.5)
   })
 
-  test('10 — AA record with coding: null', () => {
+  test('10 — AA record with intelligence: null', () => {
     const declarations = [decl({ cursorName: 'Model A', cursorSlug: 'model-a' })]
 
     const result = joinModels({
       declarations,
       catalogue: [catalogue({ name: 'Model A' })],
       pricing: [pricing({ slug: 'model-a' })],
-      aaModels: [aaModel({ slug: 'fixture-aa', coding: null })],
+      aaModels: [aaModel({ slug: 'fixture-aa', intelligence: null })],
       cursorTokenRate: TOKEN_RATE,
     })
 
-    expect(result.rows[0]!.coding).toBeNull()
-    expect(result.rows[0]!.coding).not.toBe(0)
+    expect(result.rows[0]!.intelligence).toBeNull()
+    expect(result.rows[0]!.intelligence).not.toBe(0)
   })
 
   test('11 — a Fast row and its base row keep their own published prices', () => {
@@ -360,8 +354,6 @@ describe('joinModels', () => {
         aaModel({
           slug: 'shared-aa',
           intelligence: 77,
-          coding: 88,
-          agentic: 66,
           costPerTask: 1.23,
         }),
       ],
@@ -372,10 +364,6 @@ describe('joinModels', () => {
     const fast = result.rows.find((r) => r.cursorSlug === 'base-model-fast')!
     expect(base.intelligence).toBe(77)
     expect(fast.intelligence).toBe(77)
-    expect(base.coding).toBe(88)
-    expect(fast.coding).toBe(88)
-    expect(base.agentic).toBe(66)
-    expect(fast.agentic).toBe(66)
     expect(base.aaCostPerTask).toBe(1.23)
     expect(fast.aaCostPerTask).toBe(1.23)
   })

@@ -42,8 +42,6 @@ function makeRow(overrides: Partial<ModelRow> = {}): ModelRow {
     aaName: 'Test AA Name',
     aaVariantNote: 'explicit variant',
     intelligence: 50,
-    coding: 40,
-    agentic: 30,
     aaCostPerTask: 1.0,
     priceInput: 1.0,
     priceOutput: 0.02,
@@ -77,12 +75,6 @@ function renderedLabels(): { axisName: string; tooltip: string } {
   return { axisName: option.xAxis.name, tooltip: option.tooltip.formatter({ data: point }) }
 }
 
-function frontierLegendCount(): number {
-  const text = screen.getByTestId('frontier-legend').textContent
-  const match = /(\d+)/.exec(text)
-  return match ? Number(match[1]) : 0
-}
-
 afterEach(() => {
   cleanup()
   setOption.mockClear()
@@ -102,10 +94,8 @@ describe('CostScatterChart', () => {
         filters={DEFAULT_FILTERS}
         providers={[]}
         onFiltersChange={vi.fn()}
-        metric="intelligence"
         costAxis="input"
         showFrontier={true}
-        onMetricChange={vi.fn()}
         onCostAxisChange={vi.fn()}
         onFrontierChange={vi.fn()}
         includeCursorTokenRate={false}
@@ -129,10 +119,8 @@ describe('CostScatterChart', () => {
         filters={DEFAULT_FILTERS}
         providers={[]}
         onFiltersChange={vi.fn()}
-        metric="intelligence"
         costAxis="input"
         showFrontier={true}
-        onMetricChange={vi.fn()}
         onCostAxisChange={vi.fn()}
         onFrontierChange={vi.fn()}
         includeCursorTokenRate={false}
@@ -144,85 +132,15 @@ describe('CostScatterChart', () => {
     expect(scatterXValues()).toHaveLength(3)
   })
 
-  test('11 — switching the Y axis to Coding: the frontier is recomputed', () => {
-    const rows = [
-      makeRow({
-        cursorName: 'A',
-        cursorSlug: 'a',
-        intelligence: 90,
-        coding: 20,
-        priceInput: 5.0,
-      }),
-      makeRow({
-        cursorName: 'B',
-        cursorSlug: 'b',
-        intelligence: 50,
-        coding: 80,
-        priceInput: 1.0,
-      }),
-      makeRow({
-        cursorName: 'C',
-        cursorSlug: 'c',
-        intelligence: 70,
-        coding: 50,
-        priceInput: 3.0,
-      }),
-    ]
-    const onMetricChange = vi.fn()
-    render(
-      <CostScatterChart
-        rows={rows}
-        filters={DEFAULT_FILTERS}
-        providers={[]}
-        onFiltersChange={vi.fn()}
-        metric="intelligence"
-        costAxis="input"
-        showFrontier={true}
-        onMetricChange={onMetricChange}
-        onCostAxisChange={vi.fn()}
-        onFrontierChange={vi.fn()}
-        includeCursorTokenRate={false}
-        cursorTokenRate={TOKEN_RATE}
-        onCursorTokenRateChange={vi.fn()}
-      />,
-    )
-    expect(frontierLegendCount()).toBe(3)
-
-    fireEvent.click(screen.getByRole('radio', { name: 'Coding' }))
-    expect(onMetricChange).toHaveBeenCalledWith('coding')
-
-    cleanup()
-    render(
-      <CostScatterChart
-        rows={rows}
-        filters={DEFAULT_FILTERS}
-        providers={[]}
-        onFiltersChange={vi.fn()}
-        metric="coding"
-        costAxis="input"
-        showFrontier={true}
-        onMetricChange={onMetricChange}
-        onCostAxisChange={vi.fn()}
-        onFrontierChange={vi.fn()}
-        includeCursorTokenRate={false}
-        cursorTokenRate={TOKEN_RATE}
-        onCursorTokenRateChange={vi.fn()}
-      />,
-    )
-    expect(frontierLegendCount()).toBe(1)
-  })
-
-  test('12 — three Y-axis radios labelled Intelligence, Coding, Agentic', () => {
+  test('12 — the Y axis is Intelligence, shown as text with nothing to choose', () => {
     render(
       <CostScatterChart
         rows={[makeRow()]}
         filters={DEFAULT_FILTERS}
         providers={[]}
         onFiltersChange={vi.fn()}
-        metric="intelligence"
         costAxis="input"
         showFrontier={true}
-        onMetricChange={vi.fn()}
         onCostAxisChange={vi.fn()}
         onFrontierChange={vi.fn()}
         includeCursorTokenRate={false}
@@ -230,9 +148,8 @@ describe('CostScatterChart', () => {
         onCursorTokenRateChange={vi.fn()}
       />,
     )
-    expect(screen.getByRole('radio', { name: 'Intelligence' })).toBeInTheDocument()
-    expect(screen.getByRole('radio', { name: 'Coding' })).toBeInTheDocument()
-    expect(screen.getByRole('radio', { name: 'Agentic' })).toBeInTheDocument()
+    expect(screen.getByText('Intelligence')).toBeInTheDocument()
+    expect(screen.queryAllByRole('radio')).toHaveLength(0)
   })
 
   test('13 — a frontier checkbox: present and checked by default', () => {
@@ -242,10 +159,8 @@ describe('CostScatterChart', () => {
         filters={DEFAULT_FILTERS}
         providers={[]}
         onFiltersChange={vi.fn()}
-        metric="intelligence"
         costAxis="input"
         showFrontier={true}
-        onMetricChange={vi.fn()}
         onCostAxisChange={vi.fn()}
         onFrontierChange={vi.fn()}
         includeCursorTokenRate={false}
@@ -270,10 +185,8 @@ describe('CostScatterChart', () => {
         filters={DEFAULT_FILTERS}
         providers={[]}
         onFiltersChange={vi.fn()}
-        metric="intelligence"
         costAxis="input"
         showFrontier={true}
-        onMetricChange={vi.fn()}
         onCostAxisChange={vi.fn()}
         onFrontierChange={vi.fn()}
         includeCursorTokenRate={false}
@@ -292,10 +205,8 @@ describe('CostScatterChart', () => {
         filters={DEFAULT_FILTERS}
         providers={[]}
         onFiltersChange={vi.fn()}
-        metric="intelligence"
         costAxis="input"
         showFrontier={true}
-        onMetricChange={vi.fn()}
         onCostAxisChange={vi.fn()}
         onFrontierChange={vi.fn()}
         includeCursorTokenRate={false}
@@ -317,10 +228,8 @@ describe('CostScatterChart', () => {
         filters={DEFAULT_FILTERS}
         providers={[]}
         onFiltersChange={vi.fn()}
-        metric="intelligence"
         costAxis="input"
         showFrontier={true}
-        onMetricChange={vi.fn()}
         onCostAxisChange={vi.fn()}
         onFrontierChange={vi.fn()}
         includeCursorTokenRate={false}
@@ -344,10 +253,8 @@ describe('CostScatterChart', () => {
         filters={DEFAULT_FILTERS}
         providers={[]}
         onFiltersChange={vi.fn()}
-        metric="intelligence"
         costAxis="input"
         showFrontier={true}
-        onMetricChange={vi.fn()}
         onCostAxisChange={onCostAxisChange}
         onFrontierChange={vi.fn()}
         includeCursorTokenRate={false}
@@ -369,10 +276,8 @@ describe('CostScatterChart', () => {
         filters={DEFAULT_FILTERS}
         providers={[]}
         onFiltersChange={vi.fn()}
-        metric="intelligence"
         costAxis="output"
         showFrontier={true}
-        onMetricChange={vi.fn()}
         onCostAxisChange={onCostAxisChange}
         onFrontierChange={vi.fn()}
         includeCursorTokenRate={false}
@@ -398,7 +303,6 @@ describe('CostScatterChart', () => {
       costAxis: 'input' as const,
       showFrontier: false,
       onFiltersChange: vi.fn(),
-      onMetricChange: vi.fn(),
       onCostAxisChange: vi.fn(),
       onFrontierChange: vi.fn(),
       includeCursorTokenRate: false,
@@ -406,11 +310,11 @@ describe('CostScatterChart', () => {
       onCursorTokenRateChange: vi.fn(),
     }
 
-    const { rerender } = render(<CostScatterChart {...props} metric="intelligence" />)
+    const { rerender } = render(<CostScatterChart {...props} />)
     expect(echarts.init).toHaveBeenCalledTimes(1)
     const afterMount = setOption.mock.calls.length
 
-    rerender(<CostScatterChart {...props} metric="coding" />)
+    rerender(<CostScatterChart {...props} costAxis="output" />)
 
     expect(echarts.init).toHaveBeenCalledTimes(1)
     expect(setOption.mock.calls.length).toBeGreaterThan(afterMount)
@@ -425,10 +329,8 @@ describe('CostScatterChart', () => {
           filters={DEFAULT_FILTERS}
           providers={[]}
           onFiltersChange={vi.fn()}
-          metric="intelligence"
           costAxis={costAxis}
           showFrontier={true}
-          onMetricChange={vi.fn()}
           onCostAxisChange={vi.fn()}
           onFrontierChange={vi.fn()}
           includeCursorTokenRate={true}
@@ -456,10 +358,8 @@ describe('CostScatterChart', () => {
         filters={filters}
         providers={['Google']}
         onFiltersChange={onFiltersChange}
-        metric="intelligence"
         costAxis="cacheRead"
         showFrontier={true}
-        onMetricChange={vi.fn()}
         onCostAxisChange={vi.fn()}
         onFrontierChange={vi.fn()}
         includeCursorTokenRate={true}
@@ -482,10 +382,8 @@ describe('CostScatterChart', () => {
         filters={DEFAULT_FILTERS}
         providers={[]}
         onFiltersChange={vi.fn()}
-        metric="intelligence"
         costAxis="cacheRead"
         showFrontier={true}
-        onMetricChange={vi.fn()}
         onCostAxisChange={vi.fn()}
         onFrontierChange={vi.fn()}
         includeCursorTokenRate={true}
@@ -507,10 +405,8 @@ describe('CostScatterChart', () => {
         filters={DEFAULT_FILTERS}
         providers={[]}
         onFiltersChange={vi.fn()}
-        metric="intelligence"
         costAxis="input"
         showFrontier={true}
-        onMetricChange={vi.fn()}
         onCostAxisChange={vi.fn()}
         onFrontierChange={vi.fn()}
         includeCursorTokenRate={true}
@@ -531,10 +427,8 @@ describe('CostScatterChart', () => {
         filters={DEFAULT_FILTERS}
         providers={[]}
         onFiltersChange={vi.fn()}
-        metric="intelligence"
         costAxis="input"
         showFrontier={true}
-        onMetricChange={vi.fn()}
         onCostAxisChange={vi.fn()}
         onFrontierChange={vi.fn()}
         includeCursorTokenRate={false}
@@ -557,10 +451,8 @@ describe('CostScatterChart', () => {
         filters={DEFAULT_FILTERS}
         providers={[]}
         onFiltersChange={vi.fn()}
-        metric="intelligence"
         costAxis="input"
         showFrontier={true}
-        onMetricChange={vi.fn()}
         onCostAxisChange={vi.fn()}
         onFrontierChange={vi.fn()}
         includeCursorTokenRate={true}

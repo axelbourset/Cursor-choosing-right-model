@@ -23,8 +23,6 @@ function makeRow(overrides: Partial<ModelRow> = {}): ModelRow {
     aaName: 'Test AA Name',
     aaVariantNote: 'explicit variant',
     intelligence: 50,
-    coding: 40,
-    agentic: 30,
     aaCostPerTask: 1.0,
     priceInput: 0.01,
     priceOutput: 0.02,
@@ -40,7 +38,7 @@ function makeSnapshot(overrides: Partial<Snapshot> = {}): Snapshot {
   const coverage = computeCoverage(models)
 
   return {
-    schemaVersion: 3,
+    schemaVersion: 4,
     generatedAt: '2026-08-21T12:00:00.000Z',
     source: {
       aaIndexVersion: 163,
@@ -66,8 +64,6 @@ describe('buildReport', () => {
           aaName: null,
           aaVariantNote: null,
           intelligence: null,
-          coding: null,
-          agentic: null,
           aaCostPerTask: null,
         }),
       ],
@@ -81,18 +77,13 @@ describe('buildReport', () => {
 
   test('2 — coverage line includes all four metrics', () => {
     const snapshot = makeSnapshot({
-      models: [
-        makeRow({ cursorSlug: 'a', coding: null, agentic: null, aaCostPerTask: null }),
-        makeRow({ cursorSlug: 'b' }),
-      ],
+      models: [makeRow({ cursorSlug: 'a', aaCostPerTask: null }), makeRow({ cursorSlug: 'b' })],
     })
 
     const lines = buildReport(snapshot, null)
     const coverageLine = lines.find((line) => line.startsWith('Coverage:'))
     expect(coverageLine).toBeDefined()
     expect(coverageLine).toMatch(/intelligence \d+\/\d+/)
-    expect(coverageLine).toMatch(/coding \d+\/\d+/)
-    expect(coverageLine).toMatch(/agentic \d+\/\d+/)
     expect(coverageLine).toMatch(/cost \d+\/\d+/)
   })
 
@@ -140,15 +131,13 @@ describe('buildReport', () => {
     const snapshot = makeSnapshot({
       models: [
         makeRow({ cursorSlug: 'a' }),
-        makeRow({ cursorSlug: 'b', coding: null }),
+        makeRow({ cursorSlug: 'b' }),
         makeRow({
           cursorSlug: 'c',
           aaSlug: null,
           aaName: null,
           aaVariantNote: null,
           intelligence: null,
-          coding: null,
-          agentic: null,
           aaCostPerTask: null,
         }),
       ],
@@ -158,7 +147,7 @@ describe('buildReport', () => {
     const lines = buildReport(snapshot, null)
     const coverageLine = lines.find((line) => line.startsWith('Coverage:'))
     expect(coverageLine).toBe(
-      `Coverage:         intelligence ${coverage.intelligence}/${coverage.totalRows} · coding ${coverage.coding}/${coverage.totalRows} · agentic ${coverage.agentic}/${coverage.totalRows} · cost ${coverage.aaCostPerTask}/${coverage.totalRows}`,
+      `Coverage:         intelligence ${coverage.intelligence}/${coverage.totalRows} · cost ${coverage.aaCostPerTask}/${coverage.totalRows}`,
     )
   })
 

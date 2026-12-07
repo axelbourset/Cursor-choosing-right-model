@@ -6,8 +6,6 @@ export type SortKey = keyof Pick<
   | 'cursorName'
   | 'provider'
   | 'intelligence'
-  | 'coding'
-  | 'agentic'
   | 'aaCostPerTask'
   | 'priceInput'
   | 'priceOutput'

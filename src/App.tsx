@@ -136,7 +136,7 @@ export function App() {
     state.includeCursorTokenRate && snapshot ? snapshot.cursorTokenRate.usdPerMillionTokens : null
   const providers = [...new Set(rows.map((row) => row.provider))].sort()
 
-  const selection = selectPlottable(rows, state.metric, state.filters, state.costAxis)
+  const selection = selectPlottable(rows, state.filters, state.costAxis)
   const tableRows = state.filters.paretoOnly ? selection.chartRows : selection.filtered
   return (
     <div className="app-container">
@@ -172,16 +172,12 @@ export function App() {
               rows={rows}
               filters={state.filters}
               providers={providers}
-              metric={state.metric}
               costAxis={state.costAxis}
               showFrontier={state.showFrontier}
               includeCursorTokenRate={state.includeCursorTokenRate}
               cursorTokenRate={shown.snapshot.cursorTokenRate}
               onFiltersChange={(filters) => {
                 set({ filters })
-              }}
-              onMetricChange={(metric) => {
-                set({ metric })
               }}
               onCostAxisChange={(costAxis) => {
                 set({ costAxis })

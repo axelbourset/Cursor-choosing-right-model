@@ -5,7 +5,7 @@ const nullableNumber = z.number().nullable()
 
 /** Bumping this rejects every older snapshot. Referenced by `snapshotSchema` and by the
  *  loader's staleness check, so the writer and reader cannot disagree. */
-export const CURRENT_SCHEMA_VERSION = 3
+export const CURRENT_SCHEMA_VERSION = 4
 
 /** One Cursor model joined to its Artificial Analysis record. The unit the whole app
  *  renders; every nullable field means "not measured", never zero. */
@@ -19,8 +19,6 @@ export const modelRowSchema = z.object({
   /** Which AA record this row resolved to, and why. Provenance for ADR-9. */
   aaVariantNote: z.string().nullable(),
   intelligence: nullableNumber,
-  coding: nullableNumber,
-  agentic: nullableNumber,
   aaCostPerTask: nullableNumber,
   priceInput: nullableNumber,
   priceOutput: nullableNumber,
@@ -40,8 +38,6 @@ export const coverageSchema = z.object({
   totalRows: count,
   resolved: count,
   intelligence: count,
-  coding: count,
-  agentic: count,
   aaCostPerTask: count,
 })
 
@@ -89,7 +85,7 @@ export const snapshotSchema = z
   })
   .refine(
     (snapshot) =>
-      (['resolved', 'intelligence', 'coding', 'agentic', 'aaCostPerTask'] as const).every(
+      (['resolved', 'intelligence', 'aaCostPerTask'] as const).every(
         (key) => snapshot.coverage[key] <= snapshot.coverage.totalRows,
       ),
     { message: 'each coverage count must be <= totalRows', path: ['coverage'] },
@@ -101,10 +97,6 @@ export type ModelRow = z.infer<typeof modelRowSchema>
 export type Coverage = z.infer<typeof coverageSchema>
 /** The validated snapshot document. */
 export type Snapshot = z.infer<typeof snapshotSchema>
-
-/** Metric keys that can be charted. Used by domain/ and src/. */
-export const METRIC_KEYS = ['intelligence', 'coding', 'agentic'] as const
-export type MetricKey = (typeof METRIC_KEYS)[number]
 
 /** Cost axis keys for the scatter chart X axis. */
 export const COST_AXIS_KEYS = ['input', 'output', 'cacheRead'] as const

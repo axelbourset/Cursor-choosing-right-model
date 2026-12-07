@@ -1,8 +1,11 @@
 # Cursor Model Picker
 
 A public static site on GitHub Pages that helps you choose a Cursor model — a cost/quality
-scatter with a Pareto frontier, plotting Intelligence, Coding or Agentic score against price,
-and a sortable table of every Cursor model.
+scatter with a Pareto frontier, plotting the Artificial Analysis Intelligence score against
+price, and a sortable table of every Cursor model.
+
+Artificial Analysis no longer publishes a Coding Index or an Agentic Index (its API returns
+both as null), so the app shows neither.
 
 No Artificial Analysis data is included in this repository or the deployed bundle. You generate
 your own snapshot locally.
@@ -46,8 +49,9 @@ prints a WARNING naming it. The **Cursor Token Rate (Teams/Enterprise)** checkbo
 chart's Pricing settings, on by default, adds it to every price shown in the chart, tooltip
 and table. Untick it if you are on an individual plan.
 
-A snapshot written before the threshold rule (schema version 1 or 2) is reported as stale:
-pull the latest code, run `npm run refresh` again and drop the new `data/models.json`. A
+A snapshot from an older schema is reported as stale: versions 1 and 2 predate the threshold
+rule, and version 3 still carried Coding and Agentic scores. Pull the latest code, run
+`npm run refresh` again and drop the new `data/models.json`. A
 snapshot newer than the page means the page is the out-of-date side: reload it and drop the
 file again.
 

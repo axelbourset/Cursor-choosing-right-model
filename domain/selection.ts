@@ -1,4 +1,4 @@
-import type { CostAxisKey, ModelRow, MetricKey } from '@schema/snapshot'
+import type { CostAxisKey, ModelRow } from '@schema/snapshot'
 import { computePareto, type ParetoResult } from './pareto'
 import { priceForAxis } from './price'
 
@@ -21,17 +21,6 @@ export const DEFAULT_FILTERS: Filters = {
   tokenRateExemptOnly: false,
 }
 
-export type Selection = {
-  /** Rows with the metric present. This is `n`. Render these. */
-  readonly visible: readonly ModelRow[]
-  /** Rows that passed filters but lack the metric. Show as "no data". */
-  readonly excludedForMissingMetric: readonly ModelRow[]
-  /** `n` — visible.length */
-  readonly shown: number
-  /** `m` — filtered rows before metric-null exclusion; unchanged by Pareto filtering */
-  readonly total: number
-}
-
 export function applyFilters(rows: readonly ModelRow[], filters: Filters): readonly ModelRow[] {
   const result: ModelRow[] = []
 
@@ -50,7 +39,7 @@ export function applyFilters(rows: readonly ModelRow[], filters: Filters): reado
 
 export type PlottableSelection = {
   readonly filtered: readonly ModelRow[]
-  /** Rows with the active metric and a positive cost on the active axis — eligible for the scatter. */
+  /** Rows with an Intelligence score and a positive cost on the active axis — eligible for the scatter. */
   readonly plottable: readonly ModelRow[]
   readonly pareto: ParetoResult
   /** Rows actually drawn on the scatter (frontier only when `paretoOnly`). */
@@ -61,15 +50,14 @@ export type PlottableSelection = {
 
 export function selectPlottable(
   rows: readonly ModelRow[],
-  metric: MetricKey,
   filters: Filters,
   costAxis: CostAxisKey = 'input',
 ): PlottableSelection {
   const filtered = applyFilters(rows, filters)
   const plottable = filtered.filter(
-    (row) => row[metric] !== null && hasPlottableCost(row, costAxis),
+    (row) => row.intelligence !== null && hasPlottableCost(row, costAxis),
   )
-  const pareto = computePareto(plottable, metric, costAxis)
+  const pareto = computePareto(plottable, costAxis)
   const chartRows = filters.paretoOnly ? pareto.frontier : plottable
 
   return {
@@ -79,38 +67,5 @@ export function selectPlottable(
     chartRows,
     shown: chartRows.length,
     total: filtered.length,
-  }
-}
-
-export function selectForMetric(
-  rows: readonly ModelRow[],
-  metric: MetricKey,
-  filters: Filters,
-  costAxis: CostAxisKey = 'input',
-): Selection {
-  const filtered = applyFilters(rows, filters)
-  const total = filtered.length
-
-  const withMetric: ModelRow[] = []
-  const excludedForMissingMetric: ModelRow[] = []
-
-  for (const row of filtered) {
-    if (row[metric] !== null) {
-      withMetric.push(row)
-    } else {
-      excludedForMissingMetric.push(row)
-    }
-  }
-
-  const plottable = withMetric.filter((row) => hasPlottableCost(row, costAxis))
-  const visible = filters.paretoOnly
-    ? computePareto(plottable, metric, costAxis).frontier
-    : withMetric
-
-  return {
-    visible,
-    excludedForMissingMetric,
-    shown: visible.length,
-    total,
   }
 }

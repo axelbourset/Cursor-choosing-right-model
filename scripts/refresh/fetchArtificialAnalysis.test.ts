@@ -36,19 +36,14 @@ function makeAaRecord(
     name?: string
     evaluations?: Record<string, number | null>
     costPerTask?: number | null
-    omitAgenticKey?: boolean
+    omitIntelligenceKey?: boolean
     omitEvaluations?: boolean
   } = {},
 ) {
-  const evaluations: Record<string, number | null> = overrides.omitAgenticKey
-    ? {
-        artificial_analysis_intelligence_index: 50,
-        artificial_analysis_coding_index: 60,
-      }
+  const evaluations: Record<string, number | null> = overrides.omitIntelligenceKey
+    ? {}
     : {
         artificial_analysis_intelligence_index: 50,
-        artificial_analysis_coding_index: 60,
-        artificial_analysis_agentic_index: 40,
         ...overrides.evaluations,
       }
 
@@ -219,8 +214,8 @@ describe('fetchArtificialAnalysis', () => {
     await expectAaFetchError(fetchArtificialAnalysis('test-key', transport, 100), /below floor/)
   })
 
-  test('7 — missing artificial_analysis_agentic_index key throws naming key', async () => {
-    const page = makeEnvelope([makeAaRecord({ omitAgenticKey: true })], {
+  test('7 — missing artificial_analysis_intelligence_index key throws naming key', async () => {
+    const page = makeEnvelope([makeAaRecord({ omitIntelligenceKey: true })], {
       page: 1,
       page_size: 1,
       total_pages: 1,
@@ -230,11 +225,11 @@ describe('fetchArtificialAnalysis', () => {
 
     await expectAaFetchError(
       fetchArtificialAnalysis('test-key', transport, 1),
-      /artificial_analysis_agentic_index/,
+      /artificial_analysis_intelligence_index/,
     )
   })
 
-  test('8 — testomatic-9 maps intelligence 50, coding 60, agentic 40, costPerTask 1', async () => {
+  test('8 — testomatic-9 maps intelligence 50, costPerTask 1', async () => {
     const page = makeEnvelope(
       [
         makeAaRecord({
@@ -242,8 +237,6 @@ describe('fetchArtificialAnalysis', () => {
           name: 'Testomatic 9',
           evaluations: {
             artificial_analysis_intelligence_index: 50,
-            artificial_analysis_coding_index: 60,
-            artificial_analysis_agentic_index: 40,
           },
           costPerTask: 1,
         }),
@@ -261,21 +254,17 @@ describe('fetchArtificialAnalysis', () => {
     const model = findModel(result.models, 'testomatic-9')
 
     expect(model.intelligence).toBe(50)
-    expect(model.coding).toBe(60)
-    expect(model.agentic).toBe(40)
     expect(model.costPerTask).toBe(1)
   })
 
-  test('9 — sparsely-measured-1 has null coding, agentic, costPerTask — not 0', async () => {
+  test('9 — sparsely-measured-1 has null intelligence and costPerTask — not 0', async () => {
     const page = makeEnvelope(
       [
         makeAaRecord({
           slug: 'sparsely-measured-1',
           name: 'Sparsely Measured 1',
           evaluations: {
-            artificial_analysis_intelligence_index: 30,
-            artificial_analysis_coding_index: null,
-            artificial_analysis_agentic_index: null,
+            artificial_analysis_intelligence_index: null,
           },
           costPerTask: null,
         }),
@@ -292,11 +281,9 @@ describe('fetchArtificialAnalysis', () => {
     const result = await fetchArtificialAnalysis('test-key', transport, 1)
     const model = findModel(result.models, 'sparsely-measured-1')
 
-    expect(model.coding).toBeNull()
-    expect(model.agentic).toBeNull()
+    expect(model.intelligence).toBeNull()
     expect(model.costPerTask).toBeNull()
-    expect(model.coding).not.toBe(0)
-    expect(model.agentic).not.toBe(0)
+    expect(model.intelligence).not.toBe(0)
     expect(model.costPerTask).not.toBe(0)
   })
 

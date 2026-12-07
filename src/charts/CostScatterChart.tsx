@@ -1,18 +1,12 @@
 import { useEffect, useMemo, useRef } from 'react'
 import * as echarts from 'echarts'
-import type { CostAxisKey, CursorTokenRate, MetricKey, ModelRow } from '@schema/snapshot'
-import { COST_AXIS_KEYS, METRIC_KEYS } from '@schema/snapshot'
+import type { CostAxisKey, CursorTokenRate, ModelRow } from '@schema/snapshot'
+import { COST_AXIS_KEYS } from '@schema/snapshot'
 import { makeParetoResult } from '@domain/pareto'
 import { selectPlottable, type Filters } from '@domain/selection'
 import { buildCostScatterOption } from './costScatterOption'
 import { CoverageNote } from '../ui/CoverageNote'
 import { CostAxisHelp } from '../ui/CostAxisHelp'
-
-const METRIC_LABELS: Record<MetricKey, string> = {
-  intelligence: 'Intelligence',
-  coding: 'Coding',
-  agentic: 'Agentic',
-}
 
 const COST_AXIS_LABELS: Record<CostAxisKey, string> = {
   input: 'Input price',
@@ -24,7 +18,6 @@ type CostScatterChartProps = {
   readonly rows: readonly ModelRow[]
   readonly filters: Filters
   readonly providers: readonly string[]
-  readonly metric: MetricKey
   readonly costAxis: CostAxisKey
   readonly showFrontier: boolean
   /** Whether `rows` carry the Cursor Token Rate. App applies it; this only labels it. */
@@ -32,7 +25,6 @@ type CostScatterChartProps = {
   /** The rate and its cache-read exemption threshold, from the snapshot. */
   readonly cursorTokenRate: CursorTokenRate
   readonly onFiltersChange: (filters: Filters) => void
-  readonly onMetricChange: (metric: MetricKey) => void
   readonly onCostAxisChange: (costAxis: CostAxisKey) => void
   readonly onFrontierChange: (show: boolean) => void
   readonly onCursorTokenRateChange: (include: boolean) => void
@@ -46,13 +38,11 @@ export function CostScatterChart({
   rows,
   filters,
   providers,
-  metric,
   costAxis,
   showFrontier,
   includeCursorTokenRate,
   cursorTokenRate,
   onFiltersChange,
-  onMetricChange,
   onCostAxisChange,
   onFrontierChange,
   onCursorTokenRateChange,
@@ -63,8 +53,8 @@ export function CostScatterChart({
   const chartInstance = useRef<echarts.ECharts | null>(null)
 
   const selection = useMemo(
-    () => selectPlottable(rows, metric, filters, costAxis),
-    [rows, metric, filters, costAxis],
+    () => selectPlottable(rows, filters, costAxis),
+    [rows, filters, costAxis],
   )
 
   const option = useMemo(() => {
@@ -75,18 +65,10 @@ export function CostScatterChart({
           excluded: selection.pareto.excluded,
         })
       : selection.pareto
-    return buildCostScatterOption(chartPareto, metric, costAxis, showFrontier, {
+    return buildCostScatterOption(chartPareto, costAxis, showFrontier, {
       appliedTokenRate: includeCursorTokenRate ? tokenRate : null,
     })
-  }, [
-    selection,
-    filters.paretoOnly,
-    metric,
-    costAxis,
-    showFrontier,
-    includeCursorTokenRate,
-    tokenRate,
-  ])
+  }, [selection, filters.paretoOnly, costAxis, showFrontier, includeCursorTokenRate, tokenRate])
 
   // Init and dispose exactly once. This used to live in the same effect as setOption, with
   // a freshly-built `option` in its dep array, so every settings change tore the chart down
@@ -137,23 +119,9 @@ export function CostScatterChart({
         <fieldset className="chart-controls__group">
           <legend className="chart-controls__legend">Axes</legend>
           <div className="chart-controls__body">
-            <div className="control" role="radiogroup" aria-label="Scatter Y axis metric">
+            <div className="control">
               <span className="control__label">Y axis</span>
-              <div className="segmented__track">
-                {METRIC_KEYS.map((key) => (
-                  <label className="segmented__option" key={key}>
-                    <input
-                      type="radio"
-                      name="scatter-metric"
-                      checked={metric === key}
-                      onChange={() => {
-                        onMetricChange(key)
-                      }}
-                    />
-                    {METRIC_LABELS[key]}
-                  </label>
-                ))}
-              </div>
+              <p className="control__value">Intelligence</p>
             </div>
 
             <div className="control">
@@ -246,7 +214,7 @@ export function CostScatterChart({
                 Only Pareto models
               </label>
               <p className="control__hint" id="pareto-only-hint">
-                No other model is both cheaper and better on the selected metric.
+                No other model is both cheaper and higher on Intelligence.
               </p>
             </div>
 

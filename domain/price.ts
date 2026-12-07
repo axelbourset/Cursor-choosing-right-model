@@ -32,13 +32,10 @@ export type PricedRow = {
   readonly cost: number
 }
 
-/** Returns null when either axis is missing, or the cost is not positive. */
-export function toPricedRow(
-  row: ModelRow,
-  metric: keyof Pick<ModelRow, 'intelligence' | 'coding' | 'agentic'>,
-  costAxis: CostAxisKey,
-): PricedRow | null {
-  const score = row[metric]
+/** Returns null when either axis is missing, or the cost is not positive. The score is the
+ *  Intelligence Index, the only score Artificial Analysis still publishes. */
+export function toPricedRow(row: ModelRow, costAxis: CostAxisKey): PricedRow | null {
+  const score = row.intelligence
   const cost = priceForAxis(row, costAxis)
   if (score === null || cost === null || cost <= 0) {
     return null

@@ -12,8 +12,6 @@ function makeRow(overrides: Partial<ModelRow> = {}): ModelRow {
     aaName: 'Test AA Name',
     aaVariantNote: 'explicit variant',
     intelligence: 50,
-    coding: 40,
-    agentic: 30,
     aaCostPerTask: 1.0,
     priceInput: 0.01,
     priceOutput: 0.02,

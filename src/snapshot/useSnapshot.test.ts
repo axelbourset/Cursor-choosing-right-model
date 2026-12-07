@@ -6,7 +6,7 @@ import { useSnapshot } from './useSnapshot'
 
 function validSnapshot(): Snapshot {
   return {
-    schemaVersion: 3,
+    schemaVersion: 4,
     generatedAt: '2026-08-21T12:00:00.000Z',
     source: {
       aaIndexVersion: 1,
@@ -18,8 +18,6 @@ function validSnapshot(): Snapshot {
       totalRows: 1,
       resolved: 1,
       intelligence: 1,
-      coding: 1,
-      agentic: 1,
       aaCostPerTask: 1,
     },
     unmatched: [],
@@ -34,8 +32,6 @@ function validSnapshot(): Snapshot {
         aaName: 'Fixture AA Name',
         aaVariantNote: 'explicit variant',
         intelligence: 42.1,
-        coding: 38.5,
-        agentic: 35.2,
         aaCostPerTask: 1.234,
         priceInput: 0.01,
         priceOutput: 0.02,

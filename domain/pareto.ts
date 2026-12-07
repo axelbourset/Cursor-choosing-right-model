@@ -1,4 +1,4 @@
-import type { CostAxisKey, ModelRow, MetricKey } from '@schema/snapshot'
+import type { CostAxisKey, ModelRow } from '@schema/snapshot'
 import { toPricedRow, type PricedRow } from './price'
 
 export type ParetoResult = {
@@ -21,17 +21,16 @@ function dominates(a: PricedRow, b: PricedRow): boolean {
   return scoreAtLeast && costAtMost && strictlyBetter
 }
 
-/** Maximises `metric`, minimises the active cost axis (USD per 1M tokens). */
+/** Maximises Intelligence, minimises the active cost axis (USD per 1M tokens). */
 export function computePareto(
   rows: readonly ModelRow[],
-  metric: MetricKey,
   costAxis: CostAxisKey = 'input',
 ): ParetoResult {
   const excluded: ModelRow[] = []
   const eligible: PricedRow[] = []
 
   for (const row of rows) {
-    const priced = toPricedRow(row, metric, costAxis)
+    const priced = toPricedRow(row, costAxis)
     if (priced === null) {
       excluded.push(row)
     } else {

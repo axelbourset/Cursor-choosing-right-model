@@ -48,18 +48,6 @@ export const COLUMNS: readonly Column[] = [
     format: (row) => formatNullableNumber(row.intelligence),
   },
   {
-    key: 'coding',
-    label: 'Coding',
-    numeric: true,
-    format: (row) => formatNullableNumber(row.coding),
-  },
-  {
-    key: 'agentic',
-    label: 'Agentic',
-    numeric: true,
-    format: (row) => formatNullableNumber(row.agentic),
-  },
-  {
     key: 'aaCostPerTask',
     label: '$/task',
     numeric: true,

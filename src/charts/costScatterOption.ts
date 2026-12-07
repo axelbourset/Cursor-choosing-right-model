@@ -1,5 +1,5 @@
 import type { EChartsOption } from 'echarts'
-import type { CostAxisKey, MetricKey, ModelRow } from '@schema/snapshot'
+import type { CostAxisKey, ModelRow } from '@schema/snapshot'
 import type { ParetoResult } from '@domain/pareto'
 import { isOnFrontier } from '@domain/pareto'
 import { toPricedRow, type PricedRow } from '@domain/price'
@@ -121,7 +121,6 @@ function scatterPoint(
 /** Pure. Receives a pre-computed `ParetoResult` — does not decide membership. */
 export function buildCostScatterOption(
   pareto: ParetoResult,
-  metric: MetricKey,
   costAxis: CostAxisKey,
   showFrontier: boolean,
   options: CostScatterOptions = {},
@@ -131,7 +130,7 @@ export function buildCostScatterOption(
   // Projected once, here, so a row missing either axis is dropped rather than asserted
   // away. Everything downstream works with numbers that are provably present.
   const plottable = [...pareto.frontier, ...pareto.dominated].flatMap((row) => {
-    const priced = toPricedRow(row, metric, costAxis)
+    const priced = toPricedRow(row, costAxis)
     return priced === null ? [] : [priced]
   })
   const providers = [...new Set(plottable.map((priced) => priced.row.provider))].sort()
@@ -156,7 +155,7 @@ export function buildCostScatterOption(
   })
 
   const frontierPoints = pareto.frontier.flatMap((row) => {
-    const priced = toPricedRow(row, metric, costAxis)
+    const priced = toPricedRow(row, costAxis)
     return priced === null ? [] : [[priced.cost, priced.score]]
   })
 
@@ -217,7 +216,7 @@ export function buildCostScatterOption(
           `Output: <b>${fmtPrice(row.priceOutput)}</b> / 1M tokens`,
           `Cache read: <b>${fmtPrice(row.priceCacheRead)}</b> / 1M tokens`,
           ...tokenRateNote(row, appliedTokenRate),
-          `Intelligence: <b>${fmtScore(row.intelligence)}</b> · Coding: <b>${fmtScore(row.coding)}</b> · Agentic: <b>${fmtScore(row.agentic)}</b>`,
+          `Intelligence: <b>${fmtScore(row.intelligence)}</b>`,
         ].join('<br/>')
       },
     },

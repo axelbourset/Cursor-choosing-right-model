@@ -41,8 +41,6 @@ function makeRow(overrides: Partial<ModelRow> = {}): ModelRow {
     aaName: 'Test AA Name',
     aaVariantNote: 'explicit variant',
     intelligence: 50,
-    coding: 40,
-    agentic: 30,
     aaCostPerTask: 1.0,
     priceInput: 0.01,
     priceOutput: 0.02,
@@ -55,7 +53,7 @@ function makeRow(overrides: Partial<ModelRow> = {}): ModelRow {
 
 function makeSnapshot(models: ModelRow[], generatedAt = '2026-08-21T12:00:00.000Z'): Snapshot {
   return {
-    schemaVersion: 3,
+    schemaVersion: 4,
     generatedAt,
     source: {
       aaIndexVersion: 163,
@@ -65,8 +63,6 @@ function makeSnapshot(models: ModelRow[], generatedAt = '2026-08-21T12:00:00.000
       totalRows: models.length,
       resolved: models.length,
       intelligence: models.length,
-      coding: models.length,
-      agentic: models.length,
       aaCostPerTask: models.length,
     },
     unmatched: [],
@@ -203,40 +199,6 @@ describe('App', () => {
     expect(tbodyRows()).toHaveLength(1)
     expect(within(tbodyRows()[0]!).getAllByRole('cell')[0]).toHaveTextContent('Frontier')
     expect(screen.getByText('1/3 shown')).toBeInTheDocument()
-  })
-
-  test('6b — switching the metric with Pareto only on: the table rows change', () => {
-    const models = [
-      makeRow({
-        cursorSlug: 'intel-frontier',
-        cursorName: 'Intel Frontier',
-        intelligence: 90,
-        coding: 30,
-        priceInput: 1.0,
-      }),
-      makeRow({
-        cursorSlug: 'coding-frontier',
-        cursorName: 'Coding Frontier',
-        intelligence: 60,
-        coding: 90,
-        priceInput: 1.0,
-      }),
-      makeRow({
-        cursorSlug: 'dominated-both',
-        cursorName: 'Dominated Both',
-        intelligence: 50,
-        coding: 50,
-        priceInput: 5.0,
-      }),
-    ]
-    mockSnapshotHook({ kind: 'ok', source: 'local', snapshot: makeSnapshot(models) })
-    render(<App />)
-    fireEvent.click(screen.getByLabelText('Only Pareto models'))
-    expect(tbodyRows()).toHaveLength(1)
-    expect(within(tbodyRows()[0]!).getAllByRole('cell')[0]).toHaveTextContent('Intel Frontier')
-    fireEvent.click(screen.getByRole('radio', { name: 'Coding' }))
-    expect(tbodyRows()).toHaveLength(1)
-    expect(within(tbodyRows()[0]!).getAllByRole('cell')[0]).toHaveTextContent('Coding Frontier')
   })
 
   test('8 — DOM order: the scatter appears before the table', () => {

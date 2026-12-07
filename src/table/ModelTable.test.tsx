@@ -14,8 +14,6 @@ function makeRow(overrides: Partial<ModelRow> = {}): ModelRow {
     aaName: 'Test AA Name',
     aaVariantNote: 'explicit variant',
     intelligence: 50,
-    coding: 40,
-    agentic: 30,
     aaCostPerTask: 1.0,
     priceInput: 0.01,
     priceOutput: 0.02,
@@ -53,19 +51,19 @@ describe('ModelTable', () => {
     expect(tbodyRows(container)).toHaveLength(3)
   })
 
-  test('2 — a row with coding: null', () => {
+  test('2 — a row with intelligence: null', () => {
     render(
       <ModelTable
-        rows={[makeRow({ cursorSlug: 'null-coding', cursorName: 'Null Coding', coding: null })]}
+        rows={[makeRow({ cursorSlug: 'null-intel', cursorName: 'Null Intel', intelligence: null })]}
       />,
     )
     expect(screen.getByRole('cell', { name: '—' })).toBeInTheDocument()
   })
 
-  test('3 — a row with coding: 0', () => {
+  test('3 — a row with intelligence: 0', () => {
     render(
       <ModelTable
-        rows={[makeRow({ cursorSlug: 'zero-coding', cursorName: 'Zero Coding', coding: 0 })]}
+        rows={[makeRow({ cursorSlug: 'zero-intel', cursorName: 'Zero Intel', intelligence: 0 })]}
       />,
     )
     expect(screen.getByRole('cell', { name: '0' })).toBeInTheDocument()
@@ -111,20 +109,6 @@ describe('ModelTable', () => {
     )
     fireEvent.click(screen.getByRole('button', { name: 'Intelligence' }))
     fireEvent.click(screen.getByRole('button', { name: 'Intelligence' }))
-    expect(rowNames(container)).toEqual(['A', 'C', 'B'])
-  })
-
-  test('7 — click the Coding header', () => {
-    const { container } = render(
-      <ModelTable
-        rows={[
-          makeRow({ cursorSlug: 'a', cursorName: 'A', coding: 90 }),
-          makeRow({ cursorSlug: 'b', cursorName: 'B', coding: 50 }),
-          makeRow({ cursorSlug: 'c', cursorName: 'C', coding: 70 }),
-        ]}
-      />,
-    )
-    fireEvent.click(screen.getByRole('button', { name: 'Coding' }))
     expect(rowNames(container)).toEqual(['A', 'C', 'B'])
   })
 
@@ -179,29 +163,19 @@ describe('ModelTable', () => {
 
   test('10 — every column header', () => {
     render(<ModelTable rows={[makeRow()]} />)
-    const headers = [
-      'Model',
-      'Provider',
-      'Intelligence',
-      'Coding',
-      'Agentic',
-      '$/task',
-      'In $',
-      'Out $',
-      'Cache R $',
-    ]
+    const headers = ['Model', 'Provider', 'Intelligence', '$/task', 'In $', 'Out $', 'Cache R $']
     for (const label of headers) {
       expect(screen.getByRole('button', { name: label })).toBeInTheDocument()
     }
   })
 
-  test('11 — all 9 columns', () => {
+  test('11 — all 7 columns, and no Coding or Agentic column', () => {
     render(<ModelTable rows={[makeRow()]} />)
     expect(screen.getByRole('columnheader', { name: 'Model' })).toBeInTheDocument()
     expect(screen.getByRole('columnheader', { name: 'Provider' })).toBeInTheDocument()
     expect(screen.getByRole('columnheader', { name: 'Intelligence' })).toBeInTheDocument()
-    expect(screen.getByRole('columnheader', { name: 'Coding' })).toBeInTheDocument()
-    expect(screen.getByRole('columnheader', { name: 'Agentic' })).toBeInTheDocument()
+    expect(screen.queryByRole('columnheader', { name: 'Coding' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('columnheader', { name: 'Agentic' })).not.toBeInTheDocument()
     expect(screen.getByRole('columnheader', { name: '$/task' })).toBeInTheDocument()
     expect(screen.getByRole('columnheader', { name: 'In $' })).toBeInTheDocument()
     expect(screen.getByRole('columnheader', { name: 'Out $' })).toBeInTheDocument()
@@ -220,8 +194,6 @@ describe('ModelTable', () => {
             aaName: null,
             aaVariantNote: null,
             intelligence: null,
-            coding: null,
-            agentic: null,
             aaCostPerTask: null,
             priceInput: 0.5,
             priceOutput: 2.5,
@@ -234,11 +206,9 @@ describe('ModelTable', () => {
     const cells = within(row).getAllByRole('cell')
     expect(cells[2]).toHaveTextContent('—')
     expect(cells[3]).toHaveTextContent('—')
-    expect(cells[4]).toHaveTextContent('—')
-    expect(cells[5]).toHaveTextContent('—')
-    expect(cells[6]).toHaveTextContent('0.5')
-    expect(cells[7]).toHaveTextContent('2.5')
-    expect(cells[8]).toHaveTextContent('0.2')
+    expect(cells[4]).toHaveTextContent('0.5')
+    expect(cells[5]).toHaveTextContent('2.5')
+    expect(cells[6]).toHaveTextContent('0.2')
   })
 
   test('14 — search filters rows by model name', () => {

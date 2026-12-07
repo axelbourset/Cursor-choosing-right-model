@@ -9,7 +9,7 @@ import {
 
 function validSnapshot() {
   return {
-    schemaVersion: 3 as const,
+    schemaVersion: 4 as const,
     generatedAt: '2026-08-21T12:00:00.000Z',
     source: {
       aaIndexVersion: 1,
@@ -21,8 +21,6 @@ function validSnapshot() {
       totalRows: 1,
       resolved: 1,
       intelligence: 1,
-      coding: 1,
-      agentic: 1,
       aaCostPerTask: 1,
     },
     unmatched: [{ cursorName: 'Fixture Unmatched', reason: 'no AA record' }],
@@ -37,8 +35,6 @@ function validSnapshot() {
         aaName: 'Fixture AA Name',
         aaVariantNote: 'explicit variant',
         intelligence: 42.1,
-        coding: 38.5,
-        agentic: 35.2,
         aaCostPerTask: 1.234,
         priceInput: 0.01,
         priceOutput: 0.02,
@@ -84,8 +80,6 @@ describe('snapshotSchema', () => {
       totalRows: 0,
       resolved: 0,
       intelligence: 0,
-      coding: 0,
-      agentic: 0,
       aaCostPerTask: 0,
     }
     const input = { ...validSnapshot(), models: [], coverage: zeroed }
@@ -108,7 +102,7 @@ describe('snapshotSchema', () => {
 
   test('4d — a negative coverage count is rejected', () => {
     const input = validSnapshot()
-    input.coverage = { ...input.coverage, coding: -1 }
+    input.coverage = { ...input.coverage, intelligence: -1 }
 
     expect(snapshotSchema.safeParse(input).success).toBe(false)
   })
@@ -151,8 +145,6 @@ describe('modelRowSchema', () => {
       aaName: null,
       aaVariantNote: null,
       intelligence: null,
-      coding: null,
-      agentic: null,
       aaCostPerTask: null,
       priceInput: null,
       priceOutput: null,

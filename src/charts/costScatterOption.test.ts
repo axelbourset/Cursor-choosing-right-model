@@ -16,8 +16,6 @@ function makeRow(overrides: Partial<ModelRow> = {}): ModelRow {
     aaName: 'Test AA Name',
     aaVariantNote: 'explicit variant',
     intelligence: 50,
-    coding: 40,
-    agentic: 30,
     aaCostPerTask: 1.0,
     priceInput: 1.0,
     priceOutput: 0.02,
@@ -51,33 +49,33 @@ describe('buildCostScatterOption', () => {
   const pareto: ParetoResult = makeParetoResult({ frontier, dominated, excluded: [] })
 
   test('1 — three providers: three scatter series with correct point counts', () => {
-    const option = buildCostScatterOption(pareto, 'intelligence', 'input', false)
+    const option = buildCostScatterOption(pareto, 'input', false)
     const scatters = scatterSeries(option)
     expect(scatters).toHaveLength(3)
     expect(scatters.map((s) => (s as { data: unknown[] }).data.length).sort()).toEqual([1, 2, 2])
   })
 
   test('2 — showFrontier: true: a line series exists', () => {
-    const option = buildCostScatterOption(pareto, 'intelligence', 'input', true)
+    const option = buildCostScatterOption(pareto, 'input', true)
     const series = option.series as { type: string }[]
     expect(series.some((s) => s.type === 'line')).toBe(true)
   })
 
   test('3 — showFrontier: false: no line series', () => {
-    const option = buildCostScatterOption(pareto, 'intelligence', 'input', false)
+    const option = buildCostScatterOption(pareto, 'input', false)
     const series = option.series as { type: string }[]
     expect(series.some((s) => s.type === 'line')).toBe(false)
   })
 
   test('4 — the option: xAxis.type === log and names input token price', () => {
-    const option = buildCostScatterOption(pareto, 'intelligence', 'input', false)
+    const option = buildCostScatterOption(pareto, 'input', false)
     const xAxis = option.xAxis as { type: string; name?: string }
     expect(xAxis.type).toBe('log')
     expect(xAxis.name).toContain('1M input tokens')
   })
 
   test('4b — output cost axis: xAxis names output token price', () => {
-    const option = buildCostScatterOption(pareto, 'intelligence', 'output', false)
+    const option = buildCostScatterOption(pareto, 'output', false)
     const xAxis = option.xAxis as { name?: string }
     expect(xAxis.name).toContain('1M output tokens')
   })
@@ -92,13 +90,13 @@ describe('buildCostScatterOption', () => {
       dominated: [rows[1]!],
       excluded: [],
     })
-    const option = buildCostScatterOption(result, 'intelligence', 'output', false)
+    const option = buildCostScatterOption(result, 'output', false)
     expect(allScatterX(option)).toEqual(expect.arrayContaining([10.0, 30.0]))
     expect(allScatterX(option)).not.toEqual(expect.arrayContaining([1.0, 3.0]))
   })
 
   test('4d — cache read cost axis: xAxis names cache-read token price', () => {
-    const option = buildCostScatterOption(pareto, 'intelligence', 'cacheRead', false)
+    const option = buildCostScatterOption(pareto, 'cacheRead', false)
     const xAxis = option.xAxis as { name?: string }
     expect(xAxis.name).toContain('cache-read')
   })
@@ -125,7 +123,7 @@ describe('buildCostScatterOption', () => {
       dominated: [rows[1]!],
       excluded: [],
     })
-    const option = buildCostScatterOption(result, 'intelligence', 'cacheRead', false)
+    const option = buildCostScatterOption(result, 'cacheRead', false)
     expect(allScatterX(option)).toEqual(expect.arrayContaining([0.1, 0.3]))
   })
 
@@ -136,7 +134,7 @@ describe('buildCostScatterOption', () => {
       makeRow({ cursorName: 'E3', intelligence: 20, priceInput: 0 }),
     ]
     const result: ParetoResult = makeParetoResult({ frontier, dominated, excluded })
-    const option = buildCostScatterOption(result, 'intelligence', 'input', true)
+    const option = buildCostScatterOption(result, 'input', true)
     const xs = allScatterX(option)
     expect(xs).not.toContain(0)
     for (const row of excluded) {
@@ -156,7 +154,7 @@ describe('buildCostScatterOption', () => {
       ],
       excluded: [],
     })
-    const option = buildCostScatterOption(local, 'intelligence', 'input', false)
+    const option = buildCostScatterOption(local, 'input', false)
     const scatters = scatterSeries(option) as {
       data: { itemStyle?: { opacity?: number } }[]
     }[]
@@ -165,7 +163,7 @@ describe('buildCostScatterOption', () => {
   })
 
   test('7 — frontier line points: ordered ascending by input price', () => {
-    const option = buildCostScatterOption(pareto, 'intelligence', 'input', true)
+    const option = buildCostScatterOption(pareto, 'input', true)
     const series = option.series as { type: string; data: [number, number][] }[]
     const line = series.find((s) => s.type === 'line')
     expect(line).toBeDefined()
@@ -176,30 +174,14 @@ describe('buildCostScatterOption', () => {
 
   test('8 — empty ParetoResult: no throw, legend hidden', () => {
     const empty: ParetoResult = makeParetoResult({ frontier: [], dominated: [], excluded: [] })
-    const option = buildCostScatterOption(empty, 'intelligence', 'input', true)
+    const option = buildCostScatterOption(empty, 'input', true)
     expect(scatterSeries(option)).toHaveLength(0)
     const legend = option.legend as { show?: boolean } | undefined
     expect(legend?.show).toBe(false)
   })
 
-  test("9 — metric 'agentic': Y values come from agentic", () => {
-    const rows = [
-      makeRow({ cursorName: 'F1', agentic: 11, priceInput: 1.0 }),
-      makeRow({ cursorName: 'D1', agentic: 22, priceInput: 2.0 }),
-    ]
-    const result: ParetoResult = makeParetoResult({
-      frontier: [rows[0]!],
-      dominated: [rows[1]!],
-      excluded: [],
-    })
-    const option = buildCostScatterOption(result, 'agentic', 'input', false)
-    const scatters = scatterSeries(option) as { data: { value: [number, number] }[] }[]
-    const ys = scatters.flatMap((s) => s.data.map((point) => point.value[1]))
-    expect(ys).toEqual(expect.arrayContaining([11, 22]))
-  })
-
   test('10 — legend lists providers and tooltip formatter is present', () => {
-    const option = buildCostScatterOption(pareto, 'intelligence', 'input', false)
+    const option = buildCostScatterOption(pareto, 'input', false)
     const legend = option.legend as { show?: boolean; data?: string[] } | undefined
     expect(legend?.show).toBe(true)
     expect(legend?.data).toEqual(expect.arrayContaining(['Anthropic', 'Google', 'OpenAI']))
@@ -225,7 +207,7 @@ describe('buildCostScatterOption', () => {
   })
 
   test('12b — the frontier line series has no row, and the formatter returns empty', () => {
-    const option = buildCostScatterOption(pareto, 'intelligence', 'input', true)
+    const option = buildCostScatterOption(pareto, 'input', true)
     const formatter = (option.tooltip as { formatter: (params: unknown) => string }).formatter
 
     expect(formatter({ data: [1, 2] })).toBe('')
@@ -240,13 +222,13 @@ describe('buildCostScatterOption', () => {
       dominated: [],
       excluded: [],
     })
-    const option = buildCostScatterOption(local, 'intelligence', 'input', false)
+    const option = buildCostScatterOption(local, 'input', false)
     const scatters = scatterSeries(option) as { itemStyle?: { color?: string } }[]
     expect(scatters[0]!.itemStyle?.color).toBe(colorForProvider('Anthropic'))
   })
 
   test('12 — every scatter series uses the circle symbol regardless of provider', () => {
-    const option = buildCostScatterOption(pareto, 'intelligence', 'input', false)
+    const option = buildCostScatterOption(pareto, 'input', false)
     const scatters = scatterSeries(option) as { symbol?: string }[]
     expect(scatters).toHaveLength(3)
     for (const scatter of scatters) {
@@ -265,7 +247,6 @@ describe('buildCostScatterOption', () => {
     })
     const option = buildCostScatterOption(
       makeParetoResult({ frontier: [evil], dominated: [], excluded: [] }),
-      'intelligence',
       'input',
       false,
     )
@@ -278,7 +259,7 @@ describe('buildCostScatterOption', () => {
   })
 
   test('14 — the tooltip guard rejects a malformed data payload', () => {
-    const option = buildCostScatterOption(pareto, 'intelligence', 'input', false)
+    const option = buildCostScatterOption(pareto, 'input', false)
     const formatter = (option.tooltip as { formatter: (params: unknown) => string }).formatter
 
     expect(formatter({ data: { row: 5 } })).toBe('')
@@ -287,10 +268,10 @@ describe('buildCostScatterOption', () => {
   })
 
   test('15 — with the Cursor Token Rate applied, the axis title says so', () => {
-    const applied = buildCostScatterOption(pareto, 'intelligence', 'cacheRead', true, {
+    const applied = buildCostScatterOption(pareto, 'cacheRead', true, {
       appliedTokenRate: 0.25,
     })
-    const listed = buildCostScatterOption(pareto, 'intelligence', 'cacheRead', true)
+    const listed = buildCostScatterOption(pareto, 'cacheRead', true)
 
     expect((applied.xAxis as { name: string }).name).toBe(
       'Price per 1M cache-read tokens incl. Cursor Token Rate (USD, log scale)',
@@ -302,7 +283,7 @@ describe('buildCostScatterOption', () => {
 
   test('16 — the tooltip says whether a model pays the rate, and only when it is applied', () => {
     const tooltipFor = (row: ModelRow, appliedTokenRate: number | null) => {
-      const option = buildCostScatterOption(pareto, 'intelligence', 'input', true, {
+      const option = buildCostScatterOption(pareto, 'input', true, {
         appliedTokenRate,
       })
       const formatter = (option.tooltip as { formatter: (params: unknown) => string }).formatter

@@ -16,8 +16,6 @@ function row(overrides: Partial<ModelRow> & Pick<ModelRow, 'cursorName'>): Model
     aaName: 'AA Name',
     aaVariantNote: 'note',
     intelligence: 50,
-    coding: 40,
-    agentic: 30,
     aaCostPerTask: 1,
     priceInput: 1,
     priceOutput: 2,
@@ -30,15 +28,13 @@ function row(overrides: Partial<ModelRow> & Pick<ModelRow, 'cursorName'>): Model
 
 function snapshot(models: readonly ModelRow[], usdPerMillionTokens = 0.25): Snapshot {
   return {
-    schemaVersion: 3,
+    schemaVersion: 4,
     generatedAt: '2026-08-21T12:00:00.000Z',
     source: { aaIndexVersion: 4.1, attribution: 'Artificial Analysis (artificialanalysis.ai)' },
     coverage: {
       totalRows: models.length,
       resolved: models.length,
       intelligence: models.length,
-      coding: models.length,
-      agentic: models.length,
       aaCostPerTask: models.length,
     },
     unmatched: [],

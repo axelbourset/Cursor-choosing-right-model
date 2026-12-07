@@ -5,8 +5,6 @@ export type AaModel = {
   readonly slug: string
   readonly name: string
   readonly intelligence: number | null
-  readonly coding: number | null
-  readonly agentic: number | null
   readonly costPerTask: number | null
 }
 
@@ -36,8 +34,6 @@ const aaRecordSchema = z.object({
   name: z.string().min(1),
   evaluations: z.object({
     artificial_analysis_intelligence_index: evaluationScore,
-    artificial_analysis_coding_index: evaluationScore,
-    artificial_analysis_agentic_index: evaluationScore,
   }),
   artificial_analysis_intelligence_index_cost: z
     .object({ cost_per_task: z.object({ total_cost: z.number().nullish() }).nullish() })
@@ -60,8 +56,6 @@ function toAaModel(record: z.infer<typeof aaRecordSchema>): AaModel {
     slug: record.slug,
     name: record.name,
     intelligence: record.evaluations.artificial_analysis_intelligence_index,
-    coding: record.evaluations.artificial_analysis_coding_index,
-    agentic: record.evaluations.artificial_analysis_agentic_index,
     costPerTask:
       record.artificial_analysis_intelligence_index_cost?.cost_per_task?.total_cost ?? null,
   }

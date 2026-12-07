@@ -19,8 +19,6 @@ async function loadAaFixture(): Promise<AaModel[]> {
         slug: record.slug,
         name: record.name,
         intelligence: record.evaluations.artificial_analysis_intelligence_index ?? null,
-        coding: record.evaluations.artificial_analysis_coding_index ?? null,
-        agentic: record.evaluations.artificial_analysis_agentic_index ?? null,
         costPerTask: null,
       })
     }
